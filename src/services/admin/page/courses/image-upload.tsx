@@ -1,8 +1,8 @@
 "use client";
-import { Trash2 } from "lucide-react";
+import { ImagePlus, Trash2 } from "lucide-react";
+import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { Alert } from "@/lib/components/ui/alert";
-import { TextField } from "@/lib/components/ui/text-field";
 import {
   resizeImageVariants,
   uploadPresignedImage,
@@ -54,17 +54,28 @@ export function ImageUpload(props: {
   }
   return (
     <div className="space-y-3">
-      <TextField label={props.label} helperText="업로드 시 자동으로 축소됩니다.">
-        <Input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          disabled={props.disabled || media.isSaving}
-          onChange={(e) => {
-            void upload(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </TextField>
+      <p className="text-label font-medium">{props.label}</p>
+      <Button
+        asChild
+        variant="outline"
+        className="w-fit cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+      >
+        <label>
+          <ImagePlus aria-hidden />
+          {props.value ? "사진 바꾸기" : "사진 고르기"}
+          <Input
+            type="file"
+            aria-label={props.label}
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            disabled={props.disabled || media.isSaving}
+            onChange={(e) => {
+              void upload(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </Button>
       {media.isSaving ? (
         <p role="status" className="text-body-sm">
           업로드 중…

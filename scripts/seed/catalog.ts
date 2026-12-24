@@ -57,8 +57,12 @@ export const photoKey = (folder: UploadFolder, image: ImageAsset) =>
 /**
  * 견본 분야·강사·강의와 커리큘럼·묶음 상품·배너·공지를 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
  * 이미 있는 강의와 상품은 덮지 않고, 배너와 공지는 하나라도 있으면 그대로 둔다.
+ * `run` 은 한 번 실행하는 동안의 기억이다. 배너를 넣다가 끊겨 다시 부르면 빠진 것만 채운다.
  */
-export async function seedCatalog(photos: Record<string, ImageAsset>) {
+export async function seedCatalog(
+  photos: Record<string, ImageAsset>,
+  run: { banners?: boolean; notices?: boolean } = {},
+) {
   const { categories, instructors, courses, products, banners, notices } =
     sampleData;
   const uploaded = (folder: UploadFolder, image: ImageAsset | null) =>
@@ -189,9 +193,12 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         SEED_OWNER,
       );
 
-  const bannersKept = (await contentRepository.findBanners()).length > 0;
-  if (!bannersKept)
-    for (const banner of banners)
+  const savedBanners = await contentRepository.findBanners();
+  run.banners ??= savedBanners.length === 0;
+  if (run.banners)
+    for (const banner of banners.filter(
+      ({ title }) => !savedBanners.some((row) => row.title === title),
+    ))
       await contentRepository.saveBanner(
         {
           title: banner.title,
@@ -212,15 +219,18 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         SEED_OWNER,
       );
 
-  const noticesKept =
-    (await contentRepository.findNotices(EVERYTHING, { page: 1, limit: 1 }))
-      .total > 0;
-  if (!noticesKept)
+  const savedNotices = (
+    await contentRepository.findNotices(EVERYTHING, { page: 1, limit: 100 })
+  ).items;
+  run.notices ??= savedNotices.length === 0;
+  if (run.notices)
     // 목록은 최근 공개순이므로 뒤에서부터 넣는다.
-    for (const { title, content, pinned } of notices.toReversed())
+    for (const { title, content, pinned } of notices
+      .filter(({ title }) => !savedNotices.some((row) => row.title === title))
+      .toReversed())
       await contentRepository.saveNotice(
         { title, content, pinned, status: "published" },
         SEED_OWNER,
       );
-  return { added, bannersKept, noticesKept };
+  return { added, bannersKept: !run.banners, noticesKept: !run.notices };
 }

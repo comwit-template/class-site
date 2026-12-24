@@ -224,6 +224,18 @@ it("stamps the days a learner finished a lesson", async () => {
   expect(await enrollmentRepository.findCompletionTimes("someone", since)).toEqual([]);
 });
 
+it("fills only what is missing when a run was cut off halfway", async () => {
+  const photos = await uploaded();
+  const run = {};
+  await seedCatalog(photos, run);
+  const [, second] = await contentRepository.findBanners();
+  await contentRepository.removeBanner(second.id, "sample-seed");
+  expect(await seedCatalog(photos, run)).toMatchObject({ added: 0 });
+  expect((await contentRepository.findBanners(true)).map((row) => row.title)).toEqual(
+    sampleData.banners.map((banner) => banner.title),
+  );
+});
+
 it("keeps the owner's edits when it runs again", async () => {
   const photos = await uploaded();
   await seedCatalog(photos);
