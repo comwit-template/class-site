@@ -72,6 +72,10 @@ async function uploaded() {
 }
 const everything = { search: "", status: "" };
 const all = { page: 1, limit: 100 };
+/** 클래스를 맡은 강사만 손님 화면에 나온다. */
+const teaching = sampleData.instructors.filter(({ id }) =>
+  sampleData.courses.some((course) => course.instructorId === id),
+);
 const publicCourses = () =>
   catalogRepository.findPublic(anyCourse, all);
 /** 저장된 id 를 견본의 주소로, 사진을 견본의 주소로 되돌리고 날짜·크기처럼 옮기면 달라지는 값을 뺀다. */
@@ -109,8 +113,7 @@ async function visible(view: unknown) {
 }
 
 it("moves the whole sample platform so the live screens show the same content", async () => {
-  const { courses, products, banners, notices, categories, instructors } =
-    sampleData;
+  const { courses, products, banners, notices, categories } = sampleData;
   expect(await seedCatalog(await uploaded())).toEqual({
     added: courses.length,
     bannersKept: false,
@@ -160,7 +163,7 @@ it("moves the whole sample platform so the live screens show the same content", 
         (await catalogRepository.findPublicInstructors()).map(presentInstructor),
       )
     ).map(({ courseCount: _count, ...teacher }: { courseCount: number }) => teacher),
-  ).toEqual(await visible(instructors));
+  ).toEqual(await visible(teaching));
 });
 
 it("filters by lesson time, teacher and saved ids in the database", async () => {
@@ -177,11 +180,15 @@ it("filters by lesson time, teacher and saved ids in the database", async () => 
     );
   const teachers = await catalogRepository.findPublicInstructors();
   expect(teachers.map((row) => row.name)).toEqual(
-    sampleData.instructors.map((row) => row.name),
+    teaching.map((row) => row.name),
   );
   const [first] = (await publicCourses()).items;
   expect(await slugs({ ids: [first.id] })).toEqual([first.slug]);
-  expect(await slugs({ instructor: first.instructorId! })).toHaveLength(2);
+  const [{ instructorId }] = sampleData.courses;
+  expect(await slugs({ instructor: first.instructorId! })).toHaveLength(
+    sampleData.courses.filter((course) => course.instructorId === instructorId)
+      .length,
+  );
 });
 
 it("stamps the days a learner finished a lesson", async () => {
@@ -228,8 +235,9 @@ it("fills only what is missing when a run was cut off halfway", async () => {
   const photos = await uploaded();
   const run = {};
   await seedCatalog(photos, run);
-  const [, second] = await contentRepository.findBanners();
-  await contentRepository.removeBanner(second.id, "sample-seed");
+  const rows = await contentRepository.findBanners();
+  const lost = rows[1] ?? rows[0];
+  await contentRepository.removeBanner(lost.id, "sample-seed");
   expect(await seedCatalog(photos, run)).toMatchObject({ added: 0 });
   expect((await contentRepository.findBanners(true)).map((row) => row.title)).toEqual(
     sampleData.banners.map((banner) => banner.title),
@@ -258,15 +266,15 @@ it("keeps the owner's edits when it runs again", async () => {
   const [banner] = await contentRepository.findBanners();
   await contentRepository.removeBanner(banner.id, "owner");
 
+  // 배너가 하나뿐이었으면 지운 뒤 비어 있으므로 다시 채운다.
+  const left = sampleData.banners.length - 1;
   expect(await seedCatalog(photos)).toEqual({
     added: 0,
-    bannersKept: true,
+    bannersKept: left > 0,
     noticesKept: true,
   });
   expect((await catalogRepository.findById(id)).title).toBe("운영자가 고친 강의");
-  expect(await contentRepository.findBanners()).toHaveLength(
-    sampleData.banners.length - 1,
-  );
+  expect(await contentRepository.findBanners()).toHaveLength(left || 1);
   expect((await catalogRepository.findInstructors()).length).toBe(
     sampleData.instructors.length,
   );

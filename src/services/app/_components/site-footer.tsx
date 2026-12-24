@@ -29,7 +29,9 @@ export function SiteFooter() {
           {siteInfo.businessNumber} · 통신판매업 {siteInfo.mailOrderNumber}
         </p>
         <p>
-          {siteInfo.address} · {siteInfo.phone} · {siteInfo.email}
+          {[siteInfo.address, siteInfo.hours, siteInfo.phone, siteInfo.email]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
         {sampleCourse && (
           <p className="mt-4 text-foreground">

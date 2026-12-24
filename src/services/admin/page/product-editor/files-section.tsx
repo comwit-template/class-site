@@ -1,7 +1,7 @@
 "use client";
-import { ArrowDown, ArrowUp, FileText, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, FilePlus, FileText, Trash2 } from "lucide-react";
+import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
-import { TextField } from "@/lib/components/ui/text-field";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { AdminSection } from "@/services/admin/_components";
 import { IconAction, StatusBadge } from "@/services/admin/_components/course";
@@ -24,18 +24,31 @@ export function FilesSection(props: {
       meta={`${props.files.length}개`}
       description="구매자가 내려받는 파일입니다. 올린 순서대로 보여집니다."
     >
-      <TextField label="파일 추가" helperText="최대 2GB. 원본 그대로 저장됩니다.">
-        <Input
-          type="file"
-          accept={ACCEPT}
-          disabled={disabled}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) props.onUpload(file);
-            e.target.value = "";
-          }}
-        />
-      </TextField>
+      <Button
+        asChild
+        variant="outline"
+        className="w-fit cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+      >
+        <label>
+          <FilePlus aria-hidden />
+          파일 고르기
+          <Input
+            type="file"
+            aria-label="파일 추가"
+            accept={ACCEPT}
+            className="sr-only"
+            disabled={disabled}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) props.onUpload(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </Button>
+      <p className="text-caption text-muted-foreground">
+        최대 2GB. 원본 그대로 저장됩니다.
+      </p>
       {props.uploading ? (
         <p role="status" className="text-body-sm">
           업로드 중…

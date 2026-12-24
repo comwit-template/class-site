@@ -42,16 +42,27 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - **Tell a new owner where they are.** When a conversation starts without a clear task,
   or after the first request is done, say once in two short sentences that the platform
   is running on samples with no database or image storage yet, and give this message to
-  copy:
+  copy and fill in:
 
-  > 지금은 견본으로 열려 있는 온라인 클래스 사이트야. 데이터베이스와 사진 저장소를 연결하고,
-  > 견본 클래스와 상세페이지, 커리큘럼, 강사, 홈 배너, 이용 안내를 관리자로 그대로 옮겨 줘.
-  > 관리자 계정과 운영자 정보는 나한테 물어보고, 다 되면 실제 사이트로 바꿔서 배포해 줘.
+  > 이 사이트를 우리 클래스에 맞게 바꿔 줘.
+  >
+  > 상호:
+  > 하는 일:
+  > 전화번호와 이메일:
+  > 주소와 영업시간:
+  > 대표 클래스와 가격:
+  > 강사 이름과 소개:
+  > 커리큘럼과 영상 주소:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 클래스를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 수강 신청을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_COURSE_MODE=live`.
-- "DB 연동해줘", "스토리지 연동해줘", the message above, or a request to edit courses in the
-  admin, start selling or take enrolments all mean the whole `open-course` skill: connect
-  both, copy this sample with `pnpm seed:catalog`, prepare the admin, switch and publish.
+- That message, filled in or not, means the whole `open-course` skill: check what was given,
+  ask for the blanks once, fit the platform to the business, connect both resources, copy it
+  with `pnpm seed:catalog`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to edit courses in the admin, start selling
+  or take enrolments mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample enrolments to payment.
 - Everything on a course page has a field: `courses.detail` (finished works, process scenes,
   supplies), `lessons.image`, `instructors.work_image`, `categories.image`. When a screen

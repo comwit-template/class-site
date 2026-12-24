@@ -1,8 +1,8 @@
 "use client";
+import { ImagePlus } from "lucide-react";
 import { Input } from "@/lib/components/ui/input";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
-import { TextField } from "@/lib/components/ui/text-field";
 import { resizeImageVariants, uploadPresignedImage } from "@/lib/image";
 import { useMedia } from "@/services/admin/state/media";
 import { useAdminBanners } from "@/services/admin/state/banners";
@@ -43,21 +43,31 @@ export function BannerImage() {
   }
   return (
     <section className="space-y-3">
-      <TextField
-        label="배너 이미지"
-        helperText="업로드 시 자동으로 축소됩니다."
-        required
+      <p className="text-label font-medium">배너 이미지</p>
+      <Button
+        asChild
+        variant="outline"
+        className="w-fit cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
       >
-        <Input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          disabled={media.isSaving}
-          onChange={(e) => {
-            void upload(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </TextField>
+        <label>
+          <ImagePlus aria-hidden />
+          사진 고르기
+          <Input
+            type="file"
+            aria-label="배너 이미지"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            disabled={media.isSaving}
+            onChange={(e) => {
+              void upload(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </Button>
+      <p className="text-caption text-muted-foreground">
+        업로드 시 자동으로 축소됩니다.
+      </p>
       {media.isSaving ? (
         <p role="status" className="text-body-sm">
           업로드 중…
