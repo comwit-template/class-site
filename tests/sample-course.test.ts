@@ -3,7 +3,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   anyCourse,
   bannerSchema,
+  categorySchema,
   courseSchema,
+  instructorSchema,
   kstDay,
   resumeLesson,
 } from "@/lib/course";
@@ -55,7 +57,8 @@ it("links every course, bundle and banner to something that exists", () => {
 
 it("has every picture file and stays inside the limits of the admin forms", () => {
   for (const { file } of Object.values(samplePhotos()))
-    expect(existsSync(file), file).toBe(true);
+    for (const path of [file, file.replace(".webp", "-s.webp")])
+      expect(existsSync(path), path).toBe(true);
   const stored = (value: unknown) =>
     JSON.parse(
       JSON.stringify(value).replaceAll('"/sample/', '"https://assets.invalid/'),
@@ -67,11 +70,21 @@ it("has every picture file and stays inside the limits of the admin forms", () =
         id: undefined,
         categoryId: null,
         instructorId: null,
-        sections: course.sections.map((section) => ({
-          title: section.title,
-          lessons: section.lessons.map(({ id: _id, ...lesson }) => lesson),
-        })),
+        sections: stored(
+          course.sections.map((section) => ({
+            title: section.title,
+            lessons: section.lessons.map(({ id: _id, ...lesson }) => lesson),
+          })),
+        ),
       }).error,
+    ).toBeUndefined();
+  for (const teacher of instructors)
+    expect(
+      instructorSchema.safeParse({ ...stored(teacher), id: undefined }).error,
+    ).toBeUndefined();
+  for (const category of categories)
+    expect(
+      categorySchema.safeParse({ ...stored(category), id: undefined }).error,
     ).toBeUndefined();
   for (const banner of banners)
     expect(

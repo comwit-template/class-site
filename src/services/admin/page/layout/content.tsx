@@ -68,8 +68,8 @@ const navGroups: AdminNavGroup[] = [
 ];
 
 const adminBrand = (
-  <span className="flex items-center gap-1.5">
-    <GraduationCap className="size-7 text-primary" />
+  <span className="flex items-center gap-2">
+    <img src="/brand/icon-192.png" alt="" width="28" height="28" className="size-7 rounded-control" />
     <span className="text-title-md leading-none font-bold text-foreground">
       {siteInfo.name} 관리
     </span>

@@ -223,6 +223,7 @@ function clientParts() {
     },
     '@comwit/ui/icons': icons,
     'lucide-react': icons,
+    '@/lib/site-info': { siteInfo: { name: '하루클래스' } },
     '@/lib/components/brand-mark': { BrandMark: Icon },
     '@/lib/admin-routes': routes,
     '@/services/admin/state/user': { useAdminUser },
