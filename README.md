@@ -163,7 +163,7 @@ Storybook:  같은 페이지 → 같은 state → app-api / admin-api mock
 
 `.storybook/main.ts`의 Vite alias가 public API import를 `src/stories/mocks/{app,admin}-api/*`로 바꿉니다. 모킹하지 않은 실제 API 소스가 번들에 들어오면 빌드를 실패시킵니다. 스토리에서 `parameters: { apiMock: { mode: "empty" | "error" | "loading", delay, data } }`로 상태를 고릅니다. 결제위젯·업로드·인증 이동은 실행하지 않고 명시적인 미리보기 응답을 돌려줍니다.
 
-어드민은 `어드민/페이지/스토리`로, 수강생 화면은 `src/stories/course/{페이지}.stories.tsx`에 `강의/{페이지}` 제목으로 둡니다. 파생 프로젝트에서 수강생 화면을 채울 때는 스토리를 먼저 만들고 그 화면을 보면서 작업합니다.
+어드민은 `어드민/페이지/스토리`로, 수강생 화면은 `src/stories/course/{페이지}.stories.tsx`에 `강의/{페이지}` 제목으로 둡니다. 수강생 화면을 채울 때는 스토리를 먼저 만들고 그 화면을 보면서 작업합니다.
 
 ## 배포
 

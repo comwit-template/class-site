@@ -164,7 +164,7 @@ export const uiText = {
   },
 }
 
-/** 강의 플랫폼 공통 라벨. 파생 프로젝트에서 문구를 바꾼다. */
+/** 강의 플랫폼 공통 라벨. */
 export const courseText = {
   free: "무료",
   noPrice: "미등록",
