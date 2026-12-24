@@ -1,12 +1,19 @@
 import type { ImageAsset } from "@/lib/image";
 
-export type CategoryView = { id: string; name: string; slug: string };
+export type CategoryView = {
+  id: string;
+  name: string;
+  slug: string;
+  image: ImageAsset | null;
+};
 export type InstructorView = {
   id: string;
   name: string;
   title: string;
   bio: string;
   image: ImageAsset | null;
+  /** 작업하는 모습. 상세의 강사 이야기에 크게 놓는다. */
+  workImage: ImageAsset | null;
   courseCount?: number;
 };
 export type VideoView = {
@@ -23,6 +30,8 @@ export type LessonView = {
   /** 미리보기이거나 수강 중일 때만 채워진다. 공개 상세에선 null. */
   video: VideoView | null;
   hasVideo: boolean;
+  /** 차시 목록과 영상 자리에 나오는 사진 */
+  image: ImageAsset | null;
   durationSeconds: number;
   durationLabel: string;
   isPreview: boolean;
@@ -37,6 +46,15 @@ export type SectionView = {
   durationLabel: string;
   lessons: LessonView[];
 };
+/** 상세페이지를 채우는 사진과 글. 관리자의 "상세페이지"에서 고친다. */
+export type CourseDetailContent = {
+  /** 완성작 사진. 첫 장은 홈의 완성작 모음에도 나온다. */
+  works: ImageAsset[];
+  /** 과정 장면. 사진 한 장에 짧은 글 하나. */
+  scenes: { image: ImageAsset; title: string; text: string }[];
+  supplies: { name: string; note: string }[];
+  suppliesImage: ImageAsset | null;
+};
 export type CourseSummary = {
   id: string;
   title: string;
@@ -47,6 +65,9 @@ export type CourseSummary = {
   categoryName: string | null;
   instructorId: string | null;
   instructorName: string | null;
+  instructorImage: ImageAsset | null;
+  /** 완성작 첫 사진 */
+  work: ImageAsset | null;
   level: "beginner" | "intermediate" | "advanced";
   levelLabel: string;
   status: "draft" | "published" | "archived";
@@ -66,6 +87,9 @@ export type CourseSummary = {
   lessonCount: number;
   totalDurationSeconds: number;
   totalDurationLabel: string;
+  /** 한 차시에 걸리는 시간(평균, 분). 차시가 없으면 0. */
+  lessonMinutes: number;
+  lessonMinutesLabel: string;
   enrollmentCount: number;
   rating: number | null;
   ratingLabel: string;
@@ -75,6 +99,7 @@ export type CourseSummary = {
 };
 export type CourseView = CourseSummary & {
   description: string;
+  detail: CourseDetailContent;
   instructor: InstructorView | null;
   sections: SectionView[];
   /** 로그인 사용자가 수강 중이면 채워진다 */
@@ -389,7 +414,7 @@ export type UploadTicket = {
   expiresAt: string;
   publicUrl: string | null;
 };
-export type UploadFolder = "courses" | "products" | "instructors" | "banners" | "content";
+export type UploadFolder = "courses" | "products" | "instructors" | "banners" | "categories" | "content";
 export type PaymentRowView = PaymentView & {
   customerEmail: string;
   itemTitle: string;

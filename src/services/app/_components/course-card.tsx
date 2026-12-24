@@ -2,42 +2,51 @@
 import Link from "next/link";
 import type { CourseSummary } from "@/lib/course";
 import { Skeleton } from "@/lib/components/ui/skeleton";
+import { MinutePie } from "./minute-pie";
+import { Photo } from "./photo";
+import { SaveButton } from "./save-button";
 
-/**
- * 강의 카드(홈·목록 공용). 평범한 `<Link>` 다. 상세 첫 화면은 catalog 모델의 `seed` 가 이 목록 항목으로 그린다.
- */
+/** 클래스 카드(홈·목록·찜 공용). 상세 첫 화면은 catalog 모델의 `seed` 가 이 목록 항목으로 그린다. */
 export function CourseCard({ course }: { course: CourseSummary }) {
-  const image = course.thumbnail;
   return (
-    <Link href={`/courses/${course.id}`} className="block">
-      <div className="aspect-video w-full overflow-hidden rounded-card bg-muted">
-        {image ? (
-          <img
-            src={image.thumb ?? image.url}
-            width={image.width}
-            height={image.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover"
-          />
-        ) : null}
-      </div>
-      <p className="mt-3 line-clamp-2 text-title-md">{course.title}</p>
-      <p className="mt-1 text-body-sm text-muted-foreground">
-        {[course.instructorName, course.levelLabel, course.totalDurationLabel]
-          .filter(Boolean)
-          .join(" · ")}
+    <article className="group relative">
+      <Photo
+        small
+        image={course.thumbnail}
+        className="aspect-[4/3] w-full rounded-card transition-opacity group-hover:opacity-90"
+      />
+      <h3 className="mt-3 text-title-md break-keep">
+        <Link
+          href={`/courses/${course.id}`}
+          className="after:absolute after:inset-0"
+        >
+          {course.title}
+        </Link>
+      </h3>
+      <p className="mt-1.5 flex items-center gap-1.5 text-body-sm text-soft-foreground">
+        {course.lessonMinutes ? (
+          <>
+            <MinutePie minutes={course.lessonMinutes} />
+            {course.lessonMinutes}분씩 {course.lessonCount}번
+          </>
+        ) : (
+          `${course.lessonCount}번`
+        )}
       </p>
-      <p className="mt-2 text-label">
+      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-body font-semibold">
         {course.priceLabel}
         {course.originalPriceLabel ? (
-          <span className="ml-2 text-body-sm text-muted-foreground line-through">
+          <s className="text-body-sm font-normal text-muted-foreground">
             {course.originalPriceLabel}
-          </span>
+          </s>
         ) : null}
       </p>
-    </Link>
+      <SaveButton
+        courseId={course.id}
+        title={course.title}
+        className="absolute top-1 right-1"
+      />
+    </article>
   );
 }
 
@@ -45,10 +54,21 @@ export function CourseCard({ course }: { course: CourseSummary }) {
 export function CourseCardBones() {
   return (
     <div aria-hidden>
-      <Skeleton className="aspect-video w-full rounded-card" />
-      <Skeleton className="mt-3 h-6 w-3/4" />
-      <Skeleton className="mt-1 h-4 w-1/2" />
+      <Skeleton className="aspect-[4/3] w-full rounded-card" />
+      <Skeleton className="mt-3 h-6 w-4/5" />
+      <Skeleton className="mt-1.5 h-4 w-1/2" />
       <Skeleton className="mt-2 h-5 w-20" />
     </div>
+  );
+}
+export function CourseGridBones({ count = 8 }: { count?: number }) {
+  return (
+    <ul aria-busy="true" className="course-grid">
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index}>
+          <CourseCardBones />
+        </li>
+      ))}
+    </ul>
   );
 }

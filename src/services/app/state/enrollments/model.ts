@@ -19,6 +19,10 @@ export const domain = model<DomainState>({
     initialData: null,
     queryFn: (courseId) => api.player(courseId),
   }),
+  stamps: query<string[]>({
+    initialData: [],
+    queryFn: () => api.stamps(),
+  }),
   certificates: query<CertificateView[]>({
     initialData: [],
     queryFn: () => api.certificates(),

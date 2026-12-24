@@ -1,7 +1,9 @@
 import {
   formatDuration,
+  formatLessonMinutes,
   formatMoney,
   formatRating,
+  lessonMinutes,
   youtubeVideoId,
   type BannerView,
   type CategoryView,
@@ -14,20 +16,25 @@ import {
   type SectionView,
 } from "@/lib/course";
 import type { ImageAsset } from "@/lib/image";
-import type { SampleLesson } from "./items";
+import type { SampleLesson, SamplePhoto } from "./items";
 import {
   banners as bannerItems,
   bundles,
   categories as groups,
   courses as items,
   notices as noticeItems,
-  pictureSizes,
+  pictureSize,
   teachers,
 } from "./items";
 
-function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1280, 720];
-  return { url: `/sample/${file}`, width, height };
+function picture(name: string): ImageAsset {
+  const [width, height] = pictureSize(name);
+  return {
+    url: `/sample/${name}.webp`,
+    width,
+    height,
+    thumb: `/sample/${name}-s.webp`,
+  };
 }
 function pricing(price: number, sale?: number) {
   const salePrice = sale ?? price;
@@ -62,10 +69,12 @@ const categories: CategoryView[] = groups.map(({ id, name }) => ({
   id,
   slug: id,
   name,
+  image: picture(`cat-${id}`),
 }));
 const instructors: InstructorView[] = teachers.map((teacher) => ({
   ...teacher,
-  image: picture(teacher.image),
+  image: picture(`${teacher.id}-portrait`),
+  workImage: picture(`${teacher.id}-studio`),
 }));
 
 const total = (lessons: SampleLesson[]) =>
@@ -77,6 +86,7 @@ function presentVideo(url: string | undefined): LessonView["video"] {
 }
 
 const courses: CourseView[] = items.map((item) => {
+  const photo = (name: SamplePhoto) => picture(`${item.id}-${name}`);
   const sections: SectionView[] = item.sections.map((section, s) => ({
     id: `${item.id}-${s + 1}`,
     title: section.title,
@@ -91,6 +101,7 @@ const courses: CourseView[] = items.map((item) => {
       position: s * 1000 + l,
       video: presentVideo(lesson.video),
       hasVideo: Boolean(lesson.video),
+      image: photo(lesson.photo),
       durationSeconds: lesson.minutes * 60,
       durationLabel: formatDuration(lesson.minutes * 60),
       isPreview: lesson.preview ?? false,
@@ -98,6 +109,7 @@ const courses: CourseView[] = items.map((item) => {
     })),
   }));
   const seconds = total(item.sections.flatMap((section) => section.lessons));
+  const lessonCount = sections.flatMap((section) => section.lessons).length;
   const instructor =
     instructors.find((teacher) => teacher.id === item.teacher) ?? null;
   return {
@@ -106,19 +118,33 @@ const courses: CourseView[] = items.map((item) => {
     title: item.title,
     summary: item.summary,
     description: item.description,
-    thumbnail: picture(item.image),
+    detail: {
+      works: [photo("work-1"), photo("work-2")],
+      scenes: item.scenes.map(([title, text], index) => ({
+        image: photo(`step-${index + 1}` as SamplePhoto),
+        title,
+        text,
+      })),
+      supplies: item.supplies.map(([name, note]) => ({ name, note })),
+      suppliesImage: photo("supplies"),
+    },
+    thumbnail: photo("cover"),
     categoryId: item.category,
     categoryName: categories.find((c) => c.id === item.category)?.name ?? null,
     instructorId: item.teacher,
     instructorName: instructor?.name ?? null,
+    instructorImage: instructor?.image ?? null,
+    work: photo("work-1"),
     instructor,
     level: item.level,
     levelLabel: levels[item.level],
     ...pricing(item.price, item.sale),
     ...published,
-    lessonCount: sections.flatMap((section) => section.lessons).length,
+    lessonCount,
     totalDurationSeconds: seconds,
     totalDurationLabel: formatDuration(seconds),
+    lessonMinutes: lessonMinutes(seconds, lessonCount),
+    lessonMinutesLabel: formatLessonMinutes(lessonMinutes(seconds, lessonCount)),
     enrollmentCount: 0,
     rating: null,
     ratingLabel: formatRating(0, 0),
@@ -134,20 +160,21 @@ const products: ProductView[] = bundles.map((bundle) => ({
   title: bundle.title,
   summary: bundle.summary,
   description: bundle.description,
-  thumbnail: picture(bundle.image),
+  thumbnail: picture(bundle.photo),
   categoryId: bundle.category,
   categoryName: categories.find((c) => c.id === bundle.category)?.name ?? null,
   kind: "bundle",
   kindLabel: "강의 묶음",
-  ...pricing(bundle.price, bundle.sale),
+  ...pricing(bundle.price),
   ...published,
   downloadLimit: null,
   fileCount: 0,
   courseCount: bundle.courses.length,
   purchaseCount: 0,
   files: [],
-  courses: courses
-    .filter((course) => bundle.courses.includes(course.id))
+  // 적은 순서가 듣는 순서다.
+  courses: bundle.courses
+    .map((id) => courses.find((course) => course.id === id)!)
     .map(({ id, title, slug, thumbnail, lessonCount }) => ({
       id,
       title,
@@ -164,7 +191,7 @@ const banners: BannerView[] = bannerItems.map((banner, position) => ({
   headline: banner.title,
   text: banner.text,
   color: banner.color,
-  image: picture(banner.image),
+  image: picture(banner.photo),
   linkUrl: banner.course ? `/courses/${banner.course}` : "/courses",
   position,
   active: true,
@@ -192,6 +219,7 @@ export const sampleData = {
 /** 목록에 나가는 요약. 상세 전용 칸은 뺀다. */
 export function courseSummary({
   description: _description,
+  detail: _detail,
   instructor: _instructor,
   sections: _sections,
   enrollment: _enrollment,

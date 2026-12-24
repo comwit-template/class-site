@@ -1,0 +1,37 @@
+"use client";
+import Link from "next/link";
+import { useCatalog } from "@/services/app/state/catalog";
+import { Photo } from "@/services/app/_components/photo";
+
+/** 강사. 누르면 그 강사의 클래스만 모아 본다. 사진과 소개는 관리자 강의 → 강사에서 고친다. */
+export function TeacherRow() {
+  const teachers = useCatalog((state) => state.instructors.suspend()).data;
+  if (!teachers.length) return null;
+  return (
+    <section className="mt-16 md:mt-24">
+      <h2 className="wrap text-[22px] font-bold tracking-tight md:text-[28px]">
+        함께하는 선생님
+      </h2>
+      <ul className="rail mt-5 gap-3 md:mt-7 md:gap-5">
+        {teachers.map((teacher) => (
+          <li key={teacher.id} className="w-[148px] md:w-[calc((min(100vw,1304px)-64px-100px)/6)]">
+            <Link href={`/courses?teacher=${teacher.id}`} className="group block">
+              <Photo
+                small
+                image={teacher.image}
+                alt=""
+                className="aspect-[4/5] w-full rounded-card object-[50%_0%] transition-opacity group-hover:opacity-90"
+              />
+              <span className="mt-3 block text-title-md underline-offset-4 group-hover:underline">
+                {teacher.name}
+              </span>
+              <span className="mt-0.5 block text-body-sm break-keep text-soft-foreground">
+                {teacher.title}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

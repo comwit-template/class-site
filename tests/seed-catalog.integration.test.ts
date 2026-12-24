@@ -8,6 +8,7 @@ import { migrate } from "drizzle-orm/libsql/migrator";
 import { v7 as uuid } from "uuid";
 import type { Database } from "@/server/db";
 import * as schema from "@/server/db/schema";
+import { anyCourse } from "@/lib/course";
 import { sampleData } from "@/lib/sample-course";
 
 const context = vi.hoisted(() => ({ db: null as Database | null }));
@@ -21,11 +22,14 @@ import { samplePhotos, seedCatalog } from "../scripts/seed/catalog";
 import {
   catalogRepository,
   contentRepository,
+  enrollmentRepository,
   productRepository,
 } from "@/server/repository";
 import {
   presentBanner,
+  presentCategory,
   presentCourseDetail,
+  presentInstructor,
   presentNotice,
   presentProductDetail,
 } from "@/server/course/presenters";
@@ -69,10 +73,7 @@ async function uploaded() {
 const everything = { search: "", status: "" };
 const all = { page: 1, limit: 100 };
 const publicCourses = () =>
-  catalogRepository.findPublic(
-    { search: "", category: "", level: "", sort: "latest" },
-    all,
-  );
+  catalogRepository.findPublic(anyCourse, all);
 /** 저장된 id 를 견본의 주소로, 사진을 견본의 주소로 되돌리고 날짜·크기처럼 옮기면 달라지는 값을 뺀다. */
 async function visible(view: unknown) {
   const names = new Map<string, string>();
@@ -101,14 +102,15 @@ async function visible(view: unknown) {
     "/sample/",
   );
   for (const [id, name] of names) text = text.replaceAll(id, name);
-  const changing = ["width", "height", "createdLabel", "publishedLabel"];
+  const changing = ["width", "height", "thumb", "createdLabel", "publishedLabel"];
   return JSON.parse(text, (key, value) =>
     changing.includes(key) ? undefined : value,
   );
 }
 
 it("moves the whole sample platform so the live screens show the same content", async () => {
-  const { courses, products, banners, notices, categories } = sampleData;
+  const { courses, products, banners, notices, categories, instructors } =
+    sampleData;
   expect(await seedCatalog(await uploaded())).toEqual({
     added: courses.length,
     bannersKept: false,
@@ -150,8 +152,76 @@ it("moves the whole sample platform so the live screens show the same content", 
     ),
   ).toEqual(await content(notices));
   expect(
-    (await catalogRepository.findCategories()).map((c) => c.slug),
-  ).toEqual(categories.map((c) => c.slug));
+    await visible((await catalogRepository.findCategories()).map(presentCategory)),
+  ).toEqual(await visible(categories));
+  expect(
+    (
+      await visible(
+        (await catalogRepository.findPublicInstructors()).map(presentInstructor),
+      )
+    ).map(({ courseCount: _count, ...teacher }: { courseCount: number }) => teacher),
+  ).toEqual(await visible(instructors));
+});
+
+it("filters by lesson time, teacher and saved ids in the database", async () => {
+  await seedCatalog(await uploaded());
+  const slugs = async (patch: Partial<typeof anyCourse>) =>
+    (await catalogRepository.findPublic({ ...anyCourse, ...patch }, all)).items.map(
+      (course) => course.slug,
+    );
+  for (const minutes of [10, 15, 20])
+    expect(await slugs({ minutes })).toEqual(
+      sampleData.courses
+        .filter((course) => course.lessonMinutes <= minutes)
+        .map((course) => course.slug),
+    );
+  const teachers = await catalogRepository.findPublicInstructors();
+  expect(teachers.map((row) => row.name)).toEqual(
+    sampleData.instructors.map((row) => row.name),
+  );
+  const [first] = (await publicCourses()).items;
+  expect(await slugs({ ids: [first.id] })).toEqual([first.slug]);
+  expect(await slugs({ instructor: first.instructorId! })).toHaveLength(2);
+});
+
+it("stamps the days a learner finished a lesson", async () => {
+  await seedCatalog(await uploaded());
+  const [{ id }] = (await publicCourses()).items;
+  const course = await catalogRepository.findById(id);
+  const now = new Date();
+  await context.db!.insert(schema.appAuthUser).values({
+    id: "learner",
+    name: "수강생",
+    email: "learner@example.test",
+    emailVerified: true,
+    createdAt: now,
+    updatedAt: now,
+  });
+  await context.db!.insert(schema.enrollments).values({
+    id: uuid(),
+    courseId: id,
+    userId: "learner",
+    source: "free",
+    createdAt: now,
+    updatedAt: now,
+  });
+  const lessonId = course.sections[0].lessons[0].id;
+  await enrollmentRepository.saveProgress("learner", {
+    lessonId,
+    positionSeconds: 3,
+    completed: false,
+  });
+  const since = new Date(now.getTime() - 60_000);
+  expect(await enrollmentRepository.findCompletionTimes("learner", since)).toEqual([]);
+  await enrollmentRepository.saveProgress("learner", {
+    lessonId,
+    positionSeconds: 3,
+    completed: true,
+  });
+  expect(
+    await enrollmentRepository.findCompletionTimes("learner", since),
+  ).toHaveLength(1);
+  expect(await enrollmentRepository.findCompletionTimes("someone", since)).toEqual([]);
 });
 
 it("keeps the owner's edits when it runs again", async () => {

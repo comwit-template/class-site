@@ -2,7 +2,9 @@ import type { AdminCoursesAPI } from "@/services/admin/api/courses";
 import {
   formatDuration,
   formatMoney,
+  formatLessonMinutes,
   formatRating,
+  lessonMinutes,
   youtubeVideoId,
   type CourseView,
   type SectionView,
@@ -38,6 +40,7 @@ export const adminCourses = {
             }
           : null,
         hasVideo: Boolean(lessonInput.video),
+        image: lessonInput.image,
         durationSeconds: lessonInput.durationSeconds,
         durationLabel: formatDuration(lessonInput.durationSeconds),
         isPreview: lessonInput.isPreview,
@@ -73,6 +76,13 @@ export const adminCourses = {
       instructorId: input.instructorId,
       instructorName:
         db.instructors.find((i) => i.id === input.instructorId)?.name ?? null,
+      instructorImage:
+        db.instructors.find((i) => i.id === input.instructorId)?.image ?? null,
+      work: input.detail.works[0] ?? null,
+      lessonMinutes: lessonMinutes(totalDurationSeconds, lessons.length),
+      lessonMinutesLabel: formatLessonMinutes(
+        lessonMinutes(totalDurationSeconds, lessons.length),
+      ),
       level: input.level,
       levelLabel: statusLabel(input.level),
       status: input.status,
@@ -101,6 +111,7 @@ export const adminCourses = {
           ? (previous?.publishedLabel ?? nowLabel())
           : (previous?.publishedLabel ?? null),
       description: input.description,
+      detail: input.detail,
       instructor:
         db.instructors.find((i) => i.id === input.instructorId) ?? null,
       sections,

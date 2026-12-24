@@ -16,6 +16,7 @@ export const categories = sqliteTable(
     id: id(),
     name: text("name").notNull(),
     slug: text("slug").notNull(),
+    image: text("image"),
     ...timestamps(),
   },
   (t) => [
@@ -33,6 +34,8 @@ export const instructors = sqliteTable(
     title: text("title").notNull().default(""),
     bio: text("bio").notNull().default(""),
     image: text("image"),
+    /** 작업하는 모습 */
+    workImage: text("work_image"),
     ...timestamps(),
   },
   (t) => [index("instructors_list_idx").on(t.deletedAt, t.name)],
@@ -49,6 +52,8 @@ export const courses = sqliteTable(
     summary: text("summary").notNull().default(""),
     /** TipTap HTML */
     description: text("description").notNull().default(""),
+    /** JSON `CourseDetailContent` — 완성작, 과정 장면, 준비물 */
+    detail: text("detail"),
     thumbnail: text("thumbnail"),
     level: text("level", { enum: ["beginner", "intermediate", "advanced"] })
       .notNull()
@@ -73,6 +78,7 @@ export const courses = sqliteTable(
     uniqueIndex("courses_slug_uq").on(t.slug),
     index("courses_list_idx").on(t.deletedAt, t.status, t.publishedAt),
     index("courses_category_idx").on(t.categoryId, t.deletedAt),
+    index("courses_instructor_idx").on(t.instructorId, t.deletedAt),
     index("courses_title_idx").on(t.title),
     check("courses_price_check", sql`${t.price} >= 0`),
     check(
@@ -116,6 +122,7 @@ export const lessons = sqliteTable(
       .default(false),
     /** TipTap HTML — 레슨 자료·설명 */
     content: text("content").notNull().default(""),
+    image: text("image"),
     ...timestamps(),
   },
   (t) => [

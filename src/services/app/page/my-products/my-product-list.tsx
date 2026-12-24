@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePurchases } from "@/services/app/state/purchases";
-import { siteText, courseText } from "@/lib/ui-text";
+import { siteText } from "@/lib/ui-text";
 import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Button } from "@/lib/components/ui/button";
@@ -29,7 +29,7 @@ export function MyProductList() {
       ) : list.data.items.length === 0 ? (
         <EmptyState
           className="mt-8"
-          title={courseText.empty}
+          title="아직 신청한 묶음이 없어요"
           action={
             <Button asChild>
               <Link href="/products">{siteText.pages["products"]}</Link>
@@ -39,13 +39,13 @@ export function MyProductList() {
       ) : (
         <ul
           aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-6">
+          className="mt-4 max-w-3xl md:mt-8">
           {list.data.items.map((purchase) => (
-            <li key={purchase.id}>
-              <p className="text-title-md">{purchase.productTitle}</p>
-              <p className="text-body-sm text-muted-foreground">
-                {purchase.statusLabel} · {purchase.sourceLabel} ·{" "}
-                {purchase.downloadsLabel} · {purchase.purchasedLabel}
+            <li key={purchase.id} className="border-b border-border py-6">
+              <p className="text-title-lg">{purchase.productTitle}</p>
+              <p className="mt-1 text-body-sm text-soft-foreground">
+                {purchase.purchasedLabel} · {purchase.statusLabel}
+                {purchase.files.length ? ` · 내려받기 ${purchase.downloadsLabel}` : ""}
                 {purchase.lastDownloadedLabel
                   ? ` · 마지막 다운로드 ${purchase.lastDownloadedLabel}`
                   : ""}
@@ -74,15 +74,11 @@ export function MyProductList() {
                 </ul>
               ) : null}
               {purchase.courses.length > 0 ? (
-                <p className="mt-2 flex flex-wrap gap-3 text-body-sm">
+                <p className="mt-4 flex flex-wrap gap-2">
                   {purchase.courses.map((course) => (
-                    <Link
-                      key={course.id}
-                      href={`/learn/${course.id}`}
-                      className="underline"
-                    >
-                      {course.title} · {siteText.pages["learn"]}
-                    </Link>
+                    <Button key={course.id} asChild variant="outline" size="lg">
+                      <Link href={`/learn/${course.id}`}>{course.title}</Link>
+                    </Button>
                   ))}
                 </p>
               ) : null}

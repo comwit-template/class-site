@@ -1,6 +1,6 @@
 import "server-only";
 import { atomic, type AddStatement } from "./atomic";
-import { and, count, desc, eq, isNull, like, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, like, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import {
   appAuthUser,
@@ -343,6 +343,19 @@ export async function findProgress(enrollmentId: string) {
     .where(eq(lessonProgress.enrollmentId, enrollmentId))
     .orderBy(desc(lessonProgress.updatedAt));
   return rows.map((r) => ({ ...r.progress, lessonTitle: r.lessonTitle }));
+}
+
+/** 차시를 끝낸 시각들. 하루 도장은 이 시각의 한국 날짜로 찍는다. */
+export async function findCompletionTimes(userId: string, since: Date) {
+  const db = await getDb();
+  const rows = await db
+    .select({ completedAt: lessonProgress.completedAt })
+    .from(lessonProgress)
+    .innerJoin(enrollments, eq(enrollments.id, lessonProgress.enrollmentId))
+    .where(
+      and(eq(enrollments.userId, userId), gte(lessonProgress.completedAt, since)),
+    );
+  return rows.flatMap((row) => row.completedAt ?? []);
 }
 
 /**

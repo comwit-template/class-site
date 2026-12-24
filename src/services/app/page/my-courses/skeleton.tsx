@@ -5,14 +5,16 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 /** 목록 Suspense 경계의 fallback. MyCourseList 와 같은 자리·크기로 그린다. 순수 UI(page.ai.md). */
 export function MyCourseListSkeleton() {
   return (
-    <ul aria-busy="true" className="mt-8 flex flex-col gap-4">
-      {Array.from({ length: 4 }, (_, index) => (
-        <li key={index}>
-          <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="mt-1 h-4 w-1/2" />
-          <Skeleton className="mt-2 h-4 w-20" />
-        </li>
-      ))}
-    </ul>
+    <div aria-busy="true">
+      <div className="mt-4 grid gap-6 md:mt-8 md:grid-cols-[minmax(0,1fr)_380px] md:gap-10">
+        <Skeleton className="aspect-[4/3] w-full rounded-card md:aspect-[16/9]" />
+        <Skeleton className="h-44 w-full rounded-card md:h-full" />
+      </div>
+      <Skeleton className="mt-12 h-7 w-40" />
+      <div className="mt-4 grid gap-5 md:grid-cols-2">
+        <Skeleton className="h-24 w-full rounded-card" />
+        <Skeleton className="h-24 w-full rounded-card" />
+      </div>
+    </div>
   );
 }

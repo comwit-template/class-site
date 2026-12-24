@@ -7,7 +7,7 @@ import CourseDetail, {
 import { CourseList } from "@/services/app/page/courses";
 import { useCatalog } from "@/services/app/state/catalog";
 import { catalog } from "../mocks/app-api/catalog";
-import { course } from "../fixtures";
+import { course, sampleStore } from "../fixtures";
 
 /** `/courses/[id]` 라우트와 같은 경계: 스켈레톤 fallback. 없는 강의는 오류가 아니라 null 데이터라 화면이 안내한다. */
 function Route({ courseId }: { courseId: string }) {
@@ -56,6 +56,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "직접 진입" };
+
+export const Sample: Story = {
+  name: "견본 클래스",
+  args: { courseId: sampleStore.courses[0].id },
+  parameters: { apiMock: { data: sampleStore } },
+};
 
 export const FromList: Story = {
   name: "목록에서 진입",

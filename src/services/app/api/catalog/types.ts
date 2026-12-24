@@ -6,6 +6,8 @@ export interface CatalogAPI {
   /** 없는·비공개 강의는 null. 상세 query 가 "없는 강의"로 그린다. */
   find(id: string): Promise<Types.CourseView | null>;
   categories(): Promise<Types.CategoryView[]>;
+  /** 공개 강의가 있는 강사 */
+  instructors(): Promise<Types.InstructorView[]>;
   reviews(courseId: string, pageable: PageRequest): Promise<Pageable<Types.ReviewView>>;
   questions(courseId: string, lessonId: string | null, pageable: PageRequest): Promise<Pageable<Types.QuestionView>>;
   question(id: string): Promise<Types.QuestionView>;

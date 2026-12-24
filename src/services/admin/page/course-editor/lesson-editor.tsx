@@ -18,6 +18,7 @@ import {
   AccordionContent,
 } from "@/lib/components/ui/accordion";
 import { IconAction } from "@/services/admin/_components/course";
+import { ImageUpload } from "@/services/admin/page/courses/image-upload";
 import type { LessonInput } from "@/services/admin/state/courses";
 const toInt = (value: string) => {
   const n = Number.parseInt(value, 10);
@@ -149,9 +150,16 @@ export function LessonEditor(props: {
       <Accordion type="single" collapsible>
         <AccordionItem value="content" className="border-b-0">
           <AccordionTrigger className="py-2 text-body-sm">
-            레슨 자료
+            레슨 사진과 자료
           </AccordionTrigger>
-          <AccordionContent>
+          <AccordionContent className="space-y-3">
+            <ImageUpload
+              label="사진"
+              folder="courses"
+              value={l.image}
+              onChange={(image) => props.onChange({ image })}
+              disabled={props.busy}
+            />
             <ToolbarEditor
               aria-label={`${name} 자료`}
               defaultValue={l.content}

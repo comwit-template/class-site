@@ -7,18 +7,17 @@ import { useOrders } from "@/services/app/state/orders";
 import { siteText, courseText } from "@/lib/ui-text";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md).
 // 토스 successUrl/failUrl 핸들러가 `?payment=success|review|failed&order=<id>` 로 보낸다(server/course/handlers.ts).
 // 읽는 상태: useSearchParams(Suspense 필수) + useOrders detail(.load(order)) — order 가 있을 때만.
 const MESSAGES = {
-  success: "결제가 완료됐습니다. 바로 수강할 수 있습니다.",
-  review: "결제 확인 중입니다. 잠시 뒤 결제 내역에서 상태를 확인해주세요.",
-  failed: "결제가 완료되지 않았습니다. 다시 시도해주세요.",
+  success: "결제가 끝났어요. 바로 들을 수 있어요.",
+  review: "결제를 확인하고 있어요. 잠시 뒤 신청 내역에서 확인해 주세요.",
+  failed: "결제가 끝나지 않았어요. 다시 시도해 주세요.",
 } as const;
 export default function CheckoutResult() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="app-body wrap pt-5 md:pt-12">
+      <h1 className="text-[22px] font-bold tracking-tight md:text-[28px]">
         {siteText.pages["checkout-result"]}
       </h1>
       <Suspense fallback={<ResultBones />}>
@@ -38,7 +37,7 @@ function ResultBody() {
   const message =
     payment && payment in MESSAGES
       ? MESSAGES[payment as keyof typeof MESSAGES]
-      : "결제 결과를 확인할 수 없습니다.";
+      : "결제 결과를 찾지 못했어요.";
   const order = orderId ? orders.detail.data : null;
   return (
     <>

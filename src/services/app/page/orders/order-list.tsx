@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOrders } from "@/services/app/state/orders";
-import { siteText, courseText } from "@/lib/ui-text";
+import { siteText } from "@/lib/ui-text";
 import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 
@@ -24,21 +24,26 @@ export function OrderList() {
           </Link>
         </p>
       ) : list.data.items.length === 0 ? (
-        <EmptyState className="mt-8" title={courseText.empty} />
+        <EmptyState className="mt-8" title="아직 신청한 내역이 없어요" />
       ) : (
         <ul
           aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-4">
+          className="mt-4 max-w-3xl md:mt-8">
           {list.data.items.map((order) => (
-            <li key={order.id}>
-              <Link href={`/account/orders/${order.id}`} className="block">
-                <p className="text-body-sm text-muted-foreground">
-                  {order.displayNumber} · {order.itemTypeLabel} · {order.createdLabel}
-                </p>
-                <p className="text-title-md">{order.itemTitle}</p>
-                <p className="text-body">
-                  {order.totalLabel} · {order.statusLabel} · {order.paymentLabel}
-                </p>
+            <li key={order.id} className="border-b border-border">
+              <Link
+                href={`/account/orders/${order.id}`}
+                className="flex items-center justify-between gap-6 py-5"
+              >
+                <span className="min-w-0">
+                  <span className="block text-title-md break-keep md:text-title-lg">
+                    {order.itemTitle}
+                  </span>
+                  <span className="mt-1 block text-body-sm text-soft-foreground">
+                    {order.createdLabel} · {order.statusLabel}
+                  </span>
+                </span>
+                <span className="shrink-0 text-body font-semibold">{order.totalLabel}</span>
               </Link>
             </li>
           ))}

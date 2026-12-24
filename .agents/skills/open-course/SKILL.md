@@ -37,8 +37,8 @@ Run only the missing steps. Never print environment values.
 3. **Create the tables.** Summarize `migrations/`, then run `pnpm drizzle-kit migrate`.
    If the database already holds other tables, stop and ask.
 4. **Copy the platform.** Run `pnpm seed:catalog`. It uploads the pictures and registers
-   the categories, instructors, courses with sections and lessons, bundles, banners and
-   notices. It never overwrites a course the owner edited, and leaves banners and
+   the categories, instructors, courses with their detail page (finished works, scenes,
+   supplies), sections and lessons, bundles, banners and notices. It never overwrites a course the owner edited, and leaves banners and
    notices alone once any exist.
 5. **Settings.** Put these in the local `.env` and in `upsert_envs`:
    `NEXT_PUBLIC_COURSE_MODE=live`, `APP_URL` and `SITE_URL` (the deployed address in
@@ -67,9 +67,10 @@ Run only the missing steps. Never print environment values.
 ## Tell the user
 
 - The platform looks the same. Give the full admin address and say where things are:
-  강의 → 수정 for the description, price, sections, lessons and video addresses; 강의 →
-  강사 for instructor profiles; 디지털 상품 for bundles and files; 배너 for the home
-  banners and their text; 공지 for notices.
+  강의 → 수정 for the description, price, finished works, process scenes, supplies,
+  lessons, lesson pictures and video addresses; 강의 → 카테고리 and 강사 for their names
+  and pictures; 디지털 상품 for bundles and files; 배너 for the home banners, their text
+  and background colour; 공지 for the guide pages.
 - Sample lessons have no video. Each lesson takes an unlisted YouTube address or a
   video file address; videos are never uploaded to project storage.
 - Courses, prices and instructors are examples and must be replaced before selling,

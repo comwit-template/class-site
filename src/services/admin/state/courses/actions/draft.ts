@@ -54,6 +54,7 @@ export const draftActions = action<DraftActions>(({ state }) => {
         durationSeconds: 0,
         isPreview: false,
         content: "",
+        image: null,
       });
     }
     removeLesson(sectionIndex: number, lessonIndex: number) {

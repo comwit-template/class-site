@@ -49,7 +49,10 @@ export const catalog = {
     let items = published(db).filter(
       (course) =>
         (!slug || course.categoryId === categoryId) &&
-        (!filter.level || course.level === filter.level),
+        (!filter.level || course.level === filter.level) &&
+        (!filter.instructor || course.instructorId === filter.instructor) &&
+        (!filter.ids.length || filter.ids.includes(course.id)) &&
+        (!filter.minutes || course.lessonMinutes <= filter.minutes),
     );
     items = [...items].sort((a, b) => {
       switch (filter.sort) {
@@ -73,6 +76,7 @@ export const catalog = {
     return course ? withEnrollment(db, course) : null;
   }),
   categories: mockApi<CatalogAPI["categories"]>((db) => db.categories),
+  instructors: mockApi<CatalogAPI["instructors"]>((db) => db.instructors),
   reviews: mockApi<CatalogAPI["reviews"]>((db, courseId, page) =>
     paginate(
       db.reviews.filter(

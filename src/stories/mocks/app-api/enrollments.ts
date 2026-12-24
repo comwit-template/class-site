@@ -103,6 +103,7 @@ export const enrollments = {
       certificateId: player.certificateId,
     };
   }),
+  stamps: mockApi<EnrollmentsAPI["stamps"]>(() => ["2026-10-12", "2026-10-13"]),
   certificates: mockApi<EnrollmentsAPI["certificates"]>((db) =>
     db.certificates.filter((item) => item.userEmail === db.appUser?.email),
   ),

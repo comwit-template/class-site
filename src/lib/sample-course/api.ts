@@ -25,6 +25,7 @@ import {
   load,
   presentCertificates,
   presentEnrollment,
+  presentStamps,
   update,
   visitor,
 } from "./visitor";
@@ -82,10 +83,17 @@ export const sampleUser: UserAPI = { getMe: async () => visitor };
 
 export const sampleCatalog: CatalogAPI = {
   categories: async () => structuredClone(sampleData.categories),
+  instructors: async () => structuredClone(sampleData.instructors),
   findAll: async (filter, pageable) =>
     paginate(
       browse(sampleData.courses, filter)
-        .filter((course) => !filter.level || course.level === filter.level)
+        .filter(
+          (course) =>
+            (!filter.level || course.level === filter.level) &&
+            (!filter.instructor || course.instructorId === filter.instructor) &&
+            (!filter.ids.length || filter.ids.includes(course.id)) &&
+            (!filter.minutes || course.lessonMinutes <= filter.minutes),
+        )
         .map((course) => courseSummary(rated(course))),
       pageable,
     ),
@@ -158,7 +166,9 @@ export const sampleEnrollments: EnrollmentsAPI = {
       enrollmentId: enrollment.id,
       course: { id, title, slug },
       sections,
-      progress: load().learning[courseId].progress,
+      progress: load().learning[courseId].progress.map(
+        ({ completedAt: _completedAt, ...entry }) => entry,
+      ),
       progressPercent: enrollment.progressPercent,
       completedLessons: enrollment.completedLessons,
       lessonCount: enrollment.lessonCount,
@@ -186,7 +196,12 @@ export const sampleEnrollments: EnrollmentsAPI = {
       positionSeconds >= lesson.durationSeconds * LESSON_COMPLETE_RATIO;
     const progress = [
       ...entry.progress.filter((item) => item !== previous),
-      { lessonId, positionSeconds, completed: done },
+      {
+        lessonId,
+        positionSeconds,
+        completed: done,
+        completedAt: previous?.completedAt ?? (done ? Date.now() : null),
+      },
     ];
     const finished =
       progress.filter((item) => item.completed).length === course.lessonCount;
@@ -211,6 +226,7 @@ export const sampleEnrollments: EnrollmentsAPI = {
       certificateId,
     };
   },
+  stamps: async () => presentStamps(),
   certificates: async () => presentCertificates(),
   certificate: async (id) => pick(presentCertificates(), id),
 };

@@ -12,17 +12,32 @@ export const SEED_OWNER = "sample-seed";
 const EVERYTHING = { search: "", status: "" };
 
 /**
- * 견본 플랫폼이 쓰는 사진. 키는 `/sample/course-writing.svg` 같은 화면 주소에 올릴 폴더를 붙인 것이다.
+ * 견본 플랫폼이 쓰는 사진. 키는 `/sample/pot-rice-cover.webp` 같은 화면 주소에 올릴 폴더를 붙인 것이다.
  * 같은 그림을 강의와 묶음 상품이 함께 쓰면 폴더마다 한 번씩 올린다(저장 검증이 폴더를 본다).
  */
 export function samplePhotos(): Record<
   string,
   { file: string; folder: UploadFolder }
 > {
-  const { courses, instructors, products, banners } = sampleData;
+  const { categories, courses, instructors, products, banners } = sampleData;
   const groups: [UploadFolder, (ImageAsset | null)[]][] = [
-    ["courses", courses.map((course) => course.thumbnail)],
-    ["instructors", instructors.map((instructor) => instructor.image)],
+    ["categories", categories.map((category) => category.image)],
+    [
+      "courses",
+      courses.flatMap(({ thumbnail, detail, sections }) => [
+        thumbnail,
+        ...detail.works,
+        ...detail.scenes.map((scene) => scene.image),
+        detail.suppliesImage,
+        ...sections.flatMap((section) =>
+          section.lessons.map((lesson) => lesson.image),
+        ),
+      ]),
+    ],
+    [
+      "instructors",
+      instructors.flatMap(({ image, workImage }) => [image, workImage]),
+    ],
     ["products", products.map((product) => product.thumbnail)],
     ["banners", banners.map((banner) => banner.image)],
   ];
@@ -48,26 +63,36 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
     sampleData;
   const uploaded = (folder: UploadFolder, image: ImageAsset | null) =>
     image && photos[photoKey(folder, image)];
+  const coursePhoto = (image: ImageAsset) => uploaded("courses", image)!;
 
   const categoryIds = new Map(
     (await catalogRepository.findCategories()).map((c) => [c.slug, c.id]),
   );
-  for (const { slug, name } of categories)
+  for (const { slug, name, image } of categories)
     if (!categoryIds.has(slug))
       categoryIds.set(
         slug,
-        await catalogRepository.saveCategory({ slug, name }, SEED_OWNER),
+        await catalogRepository.saveCategory(
+          { slug, name, image: uploaded("categories", image) },
+          SEED_OWNER,
+        ),
       );
 
   // 강사는 주소가 없어 이름으로 찾는다.
   const saved = await catalogRepository.findInstructors();
   const instructorIds = new Map<string, string>();
-  for (const { id, name, title, bio, image } of instructors)
+  for (const { id, name, title, bio, image, workImage } of instructors)
     instructorIds.set(
       id,
       saved.find((row) => row.name === name)?.id ??
         (await catalogRepository.saveInstructor(
-          { name, title, bio, image: uploaded("instructors", image) },
+          {
+            name,
+            title,
+            bio,
+            image: uploaded("instructors", image),
+            workImage: uploaded("instructors", workImage),
+          },
           SEED_OWNER,
         )),
     );
@@ -95,6 +120,15 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
           instructorId: instructorIds.get(course.instructorId ?? "") ?? null,
           summary: course.summary,
           description: course.description,
+          detail: {
+            works: course.detail.works.map(coursePhoto),
+            scenes: course.detail.scenes.map((scene) => ({
+              ...scene,
+              image: coursePhoto(scene.image),
+            })),
+            supplies: course.detail.supplies,
+            suppliesImage: uploaded("courses", course.detail.suppliesImage),
+          },
           thumbnail: uploaded("courses", course.thumbnail),
           level: course.level,
           price: course.price,
@@ -112,6 +146,7 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
               durationSeconds: lesson.durationSeconds,
               isPreview: lesson.isPreview,
               content: lesson.content,
+              image: uploaded("courses", lesson.image),
             })),
           })),
         },

@@ -6,6 +6,7 @@ import type {
   QuestionView,
   ReviewView,
 } from "@/lib/course";
+import { kstDay } from "@/lib/course";
 import type { User } from "@/services/app/api/user";
 import { read, write } from "./browser";
 import { courseSummary, sampleData } from "./catalog";
@@ -24,7 +25,13 @@ type Learning = {
   startedAt: number;
   lastLessonId: string | null;
   completedAt: number | null;
-  progress: { lessonId: string; positionSeconds: number; completed: boolean }[];
+  progress: {
+    lessonId: string;
+    positionSeconds: number;
+    completed: boolean;
+    /** 끝낸 시각. 하루 도장이 이 날짜로 찍힌다. */
+    completedAt: number | null;
+  }[];
 };
 type Saved = {
   learning: Record<string, Learning>;
@@ -56,6 +63,17 @@ export function findCourse(id: string) {
   if (!course) throw new Error("강의를 찾을 수 없어요.");
   return course;
 }
+/** 차시를 끝낸 날들. */
+export const presentStamps = () =>
+  [
+    ...new Set(
+      Object.values(load().learning).flatMap((entry) =>
+        entry.progress.flatMap(({ completedAt }) =>
+          completedAt ? kstDay(completedAt) : [],
+        ),
+      ),
+    ),
+  ].sort();
 const certificateId = (courseId: string) => `certificate-${courseId}`;
 
 /** 강의실을 연다. 이미 듣고 있으면 진도를 그대로 둔다. */

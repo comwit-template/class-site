@@ -10,6 +10,8 @@ import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
 import { sectionMarkdown } from "@/lib/markdown-content";
 import { cn } from "@/lib/utils/cn";
 import { useVisitorRefresh } from "@/services/app/_components/visitor-only";
+import type { ProductSummary, ProductView } from "@/lib/course";
+import { Photo } from "@/services/app/_components/photo";
 import { ProductNotFound } from "./not-found";
 import { ProductActionBones, ProductSectionBones } from "./skeleton";
 
@@ -22,7 +24,6 @@ export function ProductDetailRoute() {
   return <ProductDetail productId={id} />;
 }
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md).
 // 읽는 상태: useCatalog product(.suspend(productId)). 강의 상세(course-detail)와 같은 세 진입, 같은 `seed` 규칙:
 //   - 직접 진입·새로고침·공유·봇: suspend → 같은 요청에서 SSR(SEO). 전체 필드(ProductView).
 //   - 목록에서 소프트 내비: products 목록 항목(ProductSummary)이 seed 라 제목·가격·요약을 바로 그린다(`isPartial: true`).
@@ -43,122 +44,143 @@ export default function ProductDetail({ productId }: { productId: string | undef
   const bones = !full && !catalog.product.isError;
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["product-detail"]}
-      </p>
-      <h1 className="mt-2 text-display-sm text-balance">{product.title}</h1>
-      <p className="mt-2 text-body">
-        {product.priceLabel}
-        {product.originalPriceLabel ? (
-          <span className="ml-2 text-muted-foreground line-through">
-            {product.originalPriceLabel}
-          </span>
-        ) : null}
-        {product.discountEndsLabel ? (
-          <span className="ml-2 text-body-sm text-muted-foreground">
-            {product.discountEndsLabel}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-1 text-body-sm text-muted-foreground">
-        {product.kindLabel} · {product.categoryName ?? "—"} · 파일{" "}
-        {product.fileCount}개
-        {product.courseCount > 0 ? ` · 강의 ${product.courseCount}개` : ""}
-        {product.downloadLimit !== null
-          ? ` · 다운로드 ${product.downloadLimit}회`
-          : ""}
-        {" · "}구매 {product.purchaseCount}명
-      </p>
-      {product.summary ? (
-        <p className="mt-4 text-body text-soft-foreground">{product.summary}</p>
-      ) : null}
+    <main className="app-body has-bottom-bar">
+      <div className="md:wrap md:grid md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] md:items-start md:gap-12 md:pt-10">
+        <Photo
+          eager
+          image={product.thumbnail}
+          className="aspect-[4/3] w-full md:aspect-[3/2] md:rounded-card"
+        />
+        <div className="max-md:px-5 max-md:pt-5 md:sticky md:top-[104px]">
+          <h1 className="text-[26px] leading-[1.3] font-bold tracking-tight break-keep md:text-[32px]">
+            {product.title}
+          </h1>
+          {product.summary ? (
+            <p className="mt-2 text-[17px] leading-relaxed break-keep text-soft-foreground">
+              {product.summary}
+            </p>
+          ) : null}
+          <p className="mt-5 text-[26px] font-bold tracking-tight max-md:hidden">
+            {product.priceLabel}
+            {product.originalPriceLabel ? (
+              <s className="ml-2.5 text-body font-normal text-muted-foreground">
+                {product.originalPriceLabel}
+              </s>
+            ) : null}
+          </p>
+          <div className="mt-4 flex max-md:hidden">
+            <Action product={product} full={full} />
+          </div>
+        </div>
+      </div>
 
-      <div className="mt-6">
+      <div className="wrap">
         {full ? (
-          full.purchase ? (
-            <Button asChild>
-              <Link href="/account/products">{siteText.pages["my-products"]}</Link>
-            </Button>
-          ) : (
-            <Button asChild>
-              <Link href={`/checkout/product/${product.id}`}>
-                {product.isFree ? "무료로 받기" : siteText.pages["checkout"]}
-              </Link>
-            </Button>
-          )
+          <>
+            {full.description ? (
+              <MarkdownViewer
+                value={full.description}
+                className={cn(
+                  "mt-8 max-w-3xl break-keep text-[18px] leading-[1.7] md:mt-14 md:text-[20px]",
+                  sectionMarkdown,
+                )}
+              />
+            ) : null}
+            {full.courses.length > 0 ? (
+              <section className="mt-12 md:mt-20">
+                <h2 className="text-[22px] font-bold tracking-tight md:text-[28px]">
+                  이 순서로 들어요
+                </h2>
+                <ol className="mt-5 grid gap-6 md:mt-8 md:grid-cols-2 md:gap-5">
+                  {full.courses.map((course, i) => (
+                    <li key={course.id}>
+                      <Link href={`/courses/${course.id}`} className="group block">
+                        <Photo
+                          image={course.thumbnail}
+                          className="aspect-[3/2] w-full rounded-card transition-opacity group-hover:opacity-90"
+                        />
+                        <span className="mt-4 flex items-start gap-3">
+                          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sun text-label font-bold">
+                            {i + 1}
+                          </span>
+                          <span>
+                            <span className="block text-[18px] leading-7 font-bold break-keep">
+                              {course.title}
+                            </span>
+                            <span className="text-body text-soft-foreground">
+                              차시 {course.lessonCount}번
+                            </span>
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+            {full.files.length > 0 ? (
+              <section className="mt-12 md:mt-20">
+                <h2 className="text-[22px] font-bold tracking-tight md:text-[28px]">
+                  들어 있는 파일
+                </h2>
+                <ul className="mt-4 max-w-2xl">
+                  {full.files.map((file) => (
+                    <li
+                      key={file.id}
+                      className="flex justify-between gap-6 border-b border-border py-3.5 text-body"
+                    >
+                      {file.name}
+                      <span className="text-muted-foreground">{file.sizeLabel}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </>
         ) : bones ? (
-          <ProductActionBones />
+          <ProductSectionBones />
         ) : (
-          <p className="flex items-center gap-2 text-body-sm text-destructive">
-            상세 정보를 불러오지 못했습니다.
-            <Button
-              variant="link"
-              size="sm"
-              onClick={() => catalog.actions.refreshProduct()}
-            >
+          <p className="mt-10 flex items-center gap-3 text-body">
+            내용을 불러오지 못했어요.
+            <Button variant="outline" onClick={() => catalog.actions.refreshProduct()}>
               다시 시도
             </Button>
           </p>
         )}
       </div>
 
-      {full ? (
-        full.description ? (
-          <section className="mt-10">
-            <h2 className="text-title-lg">상품 소개</h2>
-            <MarkdownViewer
-              value={full.description}
-              className={cn("mt-2", sectionMarkdown)}
-            />
-          </section>
-        ) : null
-      ) : bones ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">상품 소개</h2>
-          <ProductSectionBones />
-        </section>
-      ) : null}
-
-      {full && full.files.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">포함 파일</h2>
-          <ul className="mt-2 flex flex-col gap-1 text-body">
-            {full.files.map((file) => (
-              <li key={file.id}>
-                {file.name}{" "}
-                <span className="text-body-sm text-muted-foreground">
-                  {file.sizeLabel}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {full && full.courses.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">포함 강의</h2>
-          <ul className="mt-2 flex flex-col gap-1 text-body">
-            {full.courses.map((course) => (
-              <li key={course.id}>
-                <Link href={`/courses/${course.id}`} className="underline">
-                  {course.title}
-                </Link>{" "}
-                <span className="text-body-sm text-muted-foreground">
-                  {course.lessonCount}개 레슨
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <p className="mt-8 text-body-sm">
-        <Link href="/products" className="underline">
-          {siteText.pages["products"]}
-        </Link>
-      </p>
+      <div className="fixed inset-x-0 bottom-0 z-(--z-appbar) flex items-center gap-4 border-t border-border bg-background px-5 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] md:hidden">
+        <span className="text-[17px] font-bold whitespace-nowrap">
+          {product.priceLabel}
+        </span>
+        <Action product={product} full={full} />
+      </div>
     </main>
+  );
+}
+
+function Action({
+  product,
+  full,
+}: {
+  product: ProductSummary;
+  full: ProductView | null;
+}) {
+  if (!full) return <ProductActionBones />;
+  return (
+    <Button
+      asChild
+      variant="plain"
+      size="none"
+      className="h-[52px] flex-1 rounded-full bg-sun px-6 text-[17px] font-bold hover:bg-sun-strong"
+    >
+      <Link href={full.purchase ? "/account/products" : `/checkout/product/${product.id}`}>
+        {full.purchase
+          ? siteText.pages["my-products"]
+          : product.isFree
+            ? "무료로 받기"
+            : "신청하기"}
+      </Link>
+    </Button>
   );
 }

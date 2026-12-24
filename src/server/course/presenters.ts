@@ -5,6 +5,9 @@ import {
   formatMoney,
   formatOrderNumber,
   formatRating,
+  emptyDetail,
+  formatLessonMinutes,
+  lessonMinutes,
   salePrice,
   youtubeVideoId,
   type BannerView,
@@ -12,6 +15,8 @@ import {
   type CommentView,
   type CouponView,
   type DashboardView,
+  type CategoryView,
+  type CourseDetailContent,
   type CourseSummary,
   type CourseView,
   type DownloadLinkView,
@@ -42,6 +47,7 @@ import {
 import type { ImageAsset } from "@/lib/image";
 import type {
   banners,
+  categories,
   instructors,
   leads,
   notices,
@@ -160,6 +166,7 @@ export function presentSections(
             ? presentVideo(lesson.video)
             : null,
         hasVideo: Boolean(lesson.video),
+        image: parseImage(lesson.image),
         durationSeconds: lesson.durationSeconds,
         durationLabel: formatDuration(lesson.durationSeconds),
         isPreview: lesson.isPreview,
@@ -168,6 +175,18 @@ export function presentSections(
     ),
   }));
 }
+export function presentCategory(
+  row: typeof categories.$inferSelect,
+): CategoryView {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    image: parseImage(row.image),
+  };
+}
+const parseDetail = (raw: string | null): CourseDetailContent =>
+  raw ? (JSON.parse(raw) as CourseDetailContent) : emptyDetail();
 export function presentInstructor(
   row: typeof instructors.$inferSelect & { courseCount?: number },
 ): InstructorView {
@@ -177,6 +196,7 @@ export function presentInstructor(
     title: row.title,
     bio: row.bio,
     image: parseImage(row.image),
+    workImage: parseImage(row.workImage),
     ...(row.courseCount !== undefined ? { courseCount: row.courseCount } : {}),
   };
 }
@@ -195,6 +215,8 @@ export function presentCourse(
     categoryName: course.category?.name ?? null,
     instructorId: course.instructorId,
     instructorName: course.instructor?.name ?? null,
+    instructorImage: parseImage(course.instructor?.image ?? null),
+    work: parseDetail(course.detail).works[0] ?? null,
     level: course.level,
     levelLabel: statusLabel(course.level),
     status: course.status,
@@ -216,6 +238,10 @@ export function presentCourse(
     lessonCount: course.lessonCount,
     totalDurationSeconds: course.totalDurationSeconds,
     totalDurationLabel: formatDuration(course.totalDurationSeconds),
+    lessonMinutes: lessonMinutes(course.totalDurationSeconds, course.lessonCount),
+    lessonMinutesLabel: formatLessonMinutes(
+      lessonMinutes(course.totalDurationSeconds, course.lessonCount),
+    ),
     enrollmentCount: course.enrollmentCount,
     rating: course.reviewCount
       ? Math.round((course.ratingSum / course.reviewCount) * 10) / 10
@@ -234,6 +260,7 @@ export function presentCourseDetail(
   return {
     ...presentCourse(course),
     description: course.description,
+    detail: parseDetail(course.detail),
     instructor: course.instructor ? presentInstructor(course.instructor) : null,
     sections: presentSections(course.sections, access),
     enrollment,

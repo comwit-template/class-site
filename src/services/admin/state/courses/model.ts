@@ -1,6 +1,7 @@
 import { model, query, keepPreviousData } from "@comwit/state";
 import { adminCourses } from "@/services/admin/api/courses";
 import {
+  emptyDetail,
   emptyPage,
   type CourseInput,
   type CourseSummary,
@@ -17,6 +18,7 @@ export const freshDraft = (): CourseInput => ({
   instructorId: null,
   summary: "",
   description: "",
+  detail: emptyDetail(),
   thumbnail: null,
   level: "beginner",
   price: 0,
@@ -42,6 +44,7 @@ export const toDraft = (course: CourseView): CourseInput => ({
   instructorId: course.instructorId,
   summary: course.summary,
   description: course.description,
+  detail: course.detail,
   thumbnail: course.thumbnail,
   level: course.level,
   price: course.price,
@@ -58,6 +61,7 @@ export const toDraft = (course: CourseView): CourseInput => ({
       durationSeconds: l.durationSeconds,
       isPreview: l.isPreview,
       content: l.content,
+      image: l.image,
     })),
   })),
 });

@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
     "**.mvpstar.ai",
   ],
   experimental: {
+    // 서버가 빌드 캐시를 이어 쓰면 고친 globals.css 가 옛 내용으로 나간 적이 있어 빌드마다 새로 만든다.
+    turbopackFileSystemCacheForBuild: false,
     // 서비스 레이아웃의 클라이언트 셸이 세션을 `.suspend()`로 받으므로 암묵 instant 검증이
     // 하위 페이지마다 "Could not validate instant" 경고를 낸다. `instant`를 명시한 세그먼트만 검증한다.
     instantInsights: {

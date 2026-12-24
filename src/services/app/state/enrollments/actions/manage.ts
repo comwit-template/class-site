@@ -13,6 +13,7 @@ export const manageActions = action<DomainActions>(({ state }) => {
       await Promise.all([
         this.model.list.refetch(),
         this.model.player.refetch(),
+        this.model.stamps.refetch(),
         this.model.certificates.refetch(),
       ]);
     }

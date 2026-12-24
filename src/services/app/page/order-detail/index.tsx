@@ -10,7 +10,6 @@ import { TextField } from "@/lib/components/ui/text-field";
 
 export { OrderDetailSkeleton } from "./skeleton";
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md).
 // 읽는 상태: useOrders detail(.suspend(orderId)), isSaving. 첫 응답 전에는 라우트의 OrderDetailSkeleton,
 // 캐시 없이 받은 거부(비로그인 등)는 (app)/account/error.tsx 가 그린다. 액션: cancel(미결제 취소), requestRefund(환불 신청).
 export default function OrderDetail({ orderId }: { orderId: string }) {
@@ -25,8 +24,8 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
 
   if (detail.isError)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">
+      <main className="app-body wrap pt-5 md:pt-12">
+        <h1 className="text-[22px] font-bold tracking-tight md:text-[28px]">
           {siteText.pages["order-detail"]}
         </h1>
         <p className="mt-8 text-body text-destructive">
@@ -39,8 +38,8 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     );
   if (!order)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">
+      <main className="app-body wrap pt-5 md:pt-12">
+        <h1 className="text-[22px] font-bold tracking-tight md:text-[28px]">
           {siteText.pages["order-detail"]}
         </h1>
         <p className="mt-8 text-body text-muted-foreground">{courseText.empty}</p>
@@ -48,28 +47,30 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     );
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["order-detail"]} · {order.displayNumber} ·{" "}
-        {order.itemTypeLabel}
-      </p>
-      <h1 className="mt-2 text-display-sm text-balance">{order.itemTitle}</h1>
-      <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
+    <main className="app-body wrap pt-5 md:pt-12">
+      <p className="text-body-sm text-soft-foreground">{order.displayNumber}</p>
+      <h1 className="mt-1 text-[22px] font-bold tracking-tight break-keep md:text-[28px]">{order.itemTitle}</h1>
+      <dl className="mt-6 grid max-w-xl grid-cols-[auto_1fr] gap-x-10 gap-y-3 text-body [&_dd]:text-right">
         <dt className="text-muted-foreground">상태</dt>
         <dd>{order.statusLabel} · {order.paymentLabel}</dd>
         <dt className="text-muted-foreground">주문일</dt>
         <dd>{order.createdLabel}</dd>
         <dt className="text-muted-foreground">정가</dt>
         <dd>{order.listPriceLabel}</dd>
-        <dt className="text-muted-foreground">할인</dt>
-        <dd>{order.discountLabel}</dd>
-        <dt className="text-muted-foreground">쿠폰</dt>
-        <dd>
-          {order.couponDiscountLabel}
-          {order.couponCode ? ` (${order.couponCode})` : ""}
-        </dd>
-        <dt className="text-muted-foreground">결제 금액</dt>
-        <dd>{order.totalLabel}</dd>
+        {order.discount ? (
+          <>
+            <dt className="text-muted-foreground">할인</dt>
+            <dd>{order.discountLabel}</dd>
+          </>
+        ) : null}
+        {order.couponCode ? (
+          <>
+            <dt className="text-muted-foreground">쿠폰 {order.couponCode}</dt>
+            <dd>{order.couponDiscountLabel}</dd>
+          </>
+        ) : null}
+        <dt className="font-semibold">합계</dt>
+        <dd className="font-bold">{order.totalLabel}</dd>
       </dl>
 
       {order.payment ? (
@@ -129,7 +130,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
 
       <section className="mt-8 flex flex-col gap-3">
         {order.enrollmentId && order.courseId ? (
-          <Button asChild variant="outline" className="w-fit">
+          <Button asChild size="lg" className="w-fit">
             <Link href={`/learn/${order.courseId}`}>{siteText.pages["learn"]}</Link>
           </Button>
         ) : null}

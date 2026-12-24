@@ -10,6 +10,7 @@ import {
   type CourseSummary,
   type CourseView,
   type CategoryView,
+  type InstructorView,
   type ReviewView,
   type QuestionView,
   type ProductSummary,
@@ -30,8 +31,6 @@ export const domain = model<DomainState>({
     queryFn: (arg) => api.findAll(arg.filter, arg.pageable),
     placeholderData: keepPreviousData,
   }),
-  filter: { search: "", category: "", level: "", sort: "latest" },
-  page: 1,
   isSaving: false,
   error: null,
   // 상세의 seed 는 같은 모델의 목록 항목이다. 목록에서 들어오면 `.suspend(id)` 가 기다리지 않고 그 항목을
@@ -46,6 +45,10 @@ export const domain = model<DomainState>({
   categories: query<CategoryView[]>({
     initialData: [],
     queryFn: () => api.categories(),
+  }),
+  instructors: query<InstructorView[]>({
+    initialData: [],
+    queryFn: () => api.instructors(),
   }),
   reviews: query<Pageable<ReviewView>, ReviewArgs>({
     initialData: emptyPage<ReviewView>(),

@@ -9,7 +9,7 @@ import { siteText } from "@/lib/ui-text";
  */
 export function AccountError({ error }: { error: Error }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="app-body wrap pt-5 md:pt-12">
       <p className="text-body text-destructive">
         {error.message}{" "}
         <Link href="/login" className="underline">

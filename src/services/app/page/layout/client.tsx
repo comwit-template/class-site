@@ -1,7 +1,9 @@
 'use client'
 
 import { useUser, type User } from '@/services/app/state/user'
+import { SiteFooter } from '@/services/app/_components/site-footer'
 import { SiteHeader } from '@/services/app/_components/site-header'
+import { TabBar } from '@/services/app/_components/tab-bar'
 
 /**
  * AppLayoutClient Component
@@ -23,7 +25,10 @@ export function AppLayoutClient({ children, initialUser }: {
   return (
     <>
       <SiteHeader />
-      {children}
+      {/* 내용을 기다리는 동안에도 꼬리말이 첫 화면으로 올라오지 않게 자리를 잡는다. */}
+      <div className="min-h-dvh">{children}</div>
+      <SiteFooter />
+      <TabBar />
     </>
   )
 }

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useCommunity } from "@/services/app/state/community";
-import { courseText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
@@ -29,10 +28,10 @@ export function ReviewForm({
     actions: state.actions,
   }));
   return (
-    <section className="flex max-w-lg flex-col gap-2">
-      <h2 className="text-title-lg">{courseText.reviews}</h2>
+    <section className="mt-12 flex max-w-2xl flex-col gap-3">
+      <h2 className="text-title-lg">수강평 남기기</h2>
       <Select value={rating} onValueChange={setRating}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="별점" className="w-fit">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -43,15 +42,17 @@ export function ReviewForm({
           ))}
         </SelectContent>
       </Select>
-      <TextField label="수강평" required>
+      <TextField label="들어 보니 어땠나요?">
         <Textarea
           value={content}
           onChange={(event) => setContent(event.target.value)}
-          placeholder="강의는 어땠나요? (5자 이상)"
+          placeholder="다섯 글자부터 남길 수 있어요."
         />
       </TextField>
       <Button
         type="button"
+        size="lg"
+        variant="outline"
         className="w-fit"
         disabled={community.isSaving || content.trim().length < 5}
         onClick={async () => {
@@ -65,7 +66,7 @@ export function ReviewForm({
           onWritten?.();
         }}
       >
-        {courseText.save}
+        남기기
       </Button>
     </section>
   );

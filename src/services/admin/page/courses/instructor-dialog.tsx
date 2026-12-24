@@ -24,6 +24,7 @@ const empty = (): InstructorInput => ({
   title: "",
   bio: "",
   image: null,
+  workImage: null,
 });
 export function InstructorDialog(props: {
   open: boolean;
@@ -79,6 +80,7 @@ export function InstructorDialog(props: {
                       title: i.title,
                       bio: i.bio,
                       image: i.image,
+                      workImage: i.workImage,
                     })
                   }
                   disabled={props.busy}
@@ -133,6 +135,13 @@ export function InstructorDialog(props: {
             onChange={(image) => setForm({ ...form, image })}
             disabled={props.busy}
             previewClassName="size-24 rounded-full object-cover"
+          />
+          <ImageUpload
+            label="작업하는 모습"
+            folder="instructors"
+            value={form.workImage}
+            onChange={(workImage) => setForm({ ...form, workImage })}
+            disabled={props.busy}
           />
           {props.error ? <Alert tone="destructive">{props.error}</Alert> : null}
           <div className="flex gap-2">

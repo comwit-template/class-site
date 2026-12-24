@@ -5,6 +5,7 @@ import type {
   CourseSummary,
   CourseView,
   CategoryView,
+  InstructorView,
   ReviewView,
   QuestionView,
   ProductFilter,
@@ -22,8 +23,6 @@ export type QuestionArgs = {
 };
 export type DomainState = {
   list: Query<Pageable<CourseSummary>, ListArgs>;
-  filter: CourseFilter;
-  page: number;
   isSaving: boolean;
   error: string | null;
   /**
@@ -32,6 +31,7 @@ export type DomainState = {
    */
   detail: Query<CourseView | null, string, CourseSummary>;
   categories: Query<CategoryView[]>;
+  instructors: Query<InstructorView[]>;
   reviews: Query<Pageable<ReviewView>, ReviewArgs>;
   questions: Query<Pageable<QuestionView>, QuestionArgs>;
   question: Query<QuestionView | null, string>;
@@ -43,8 +43,6 @@ export type DomainState = {
   product: Query<ProductView | null, string, ProductSummary>;
 };
 export type DomainActions = {
-  setFilter(filter: Partial<CourseFilter>): void;
-  setPage(page: number): void;
   refresh(): Promise<void>;
   /** 상세 업그레이드가 실패했을 때 화면의 재시도 버튼이 부른다. seed 만 있는 키도 다시 받는다. */
   refreshDetail(): Promise<void>;

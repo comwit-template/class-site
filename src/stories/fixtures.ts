@@ -1,4 +1,5 @@
 import {
+  emptyDetail,
   formatDuration,
   formatMoney,
   formatOrderNumber,
@@ -40,16 +41,17 @@ import type { ListQuery } from "@/services/admin/_components/course";
 // ── 공통 ─────────────────────────────────────────────────────────
 const at = (iso: string) => kstCompactDateTime(new Date(iso));
 export const thumbnail: ImageAsset = {
-  url: "/window.svg",
+  url: "/sample/town-lines-cover.webp",
   width: 1280,
   height: 720,
-  thumb: "/window.svg",
+  thumb: "/sample/town-lines-cover.webp",
 };
 
 export const category: CategoryView = {
   id: "0195aa00-2222-7222-8222-222222222222",
   name: "웹 개발",
   slug: "web",
+  image: thumbnail,
 };
 export const instructor: InstructorView = {
   id: "0195aa00-2323-7222-8222-222222222223",
@@ -57,6 +59,7 @@ export const instructor: InstructorView = {
   title: "10년 차 프런트엔드 개발자",
   bio: "스타트업과 대기업에서 웹 서비스를 만들어 왔습니다. 실무에서 바로 쓰는 패턴을 알려드립니다.",
   image: null,
+  workImage: null,
   courseCount: 3,
 };
 
@@ -89,6 +92,7 @@ const lesson = (
   position: index,
   video: null,
   hasVideo: true,
+  image: null,
   durationSeconds,
   durationLabel: formatDuration(durationSeconds),
   isPreview: false,
@@ -163,6 +167,10 @@ export const courseSummary: CourseSummary = {
   categoryName: category.name,
   instructorId: instructor.id,
   instructorName: instructor.name,
+  instructorImage: null,
+  work: null,
+  lessonMinutes: 14,
+  lessonMinutesLabel: "한 차시 14분",
   level: "beginner",
   levelLabel: "입문",
   status: "published",
@@ -188,6 +196,7 @@ export const courseSummary: CourseSummary = {
 };
 export const course: CourseView = {
   ...courseSummary,
+  detail: emptyDetail(),
   description:
     "## 이런 분께 추천해요\n\nReact 는 알지만 Next.js 앱 라우터가 낯선 분, 실무 폴더 구조가 궁금한 분.\n\n## 배우는 내용\n\n- 레이아웃·페이지·로딩 UI\n- 서버 액션과 재검증\n- 배포까지 한 번에",
   instructor,
@@ -432,7 +441,7 @@ export const product: ProductView = {
   title: "Next.js 앱 라우터 치트시트 (PDF)",
   slug: "nextjs-app-router-cheatsheet",
   summary: "강의 핵심을 12쪽으로 압축한 치트시트와 스타터 템플릿",
-  thumbnail: { url: "/file.svg", width: 1280, height: 720, thumb: "/file.svg" },
+  thumbnail: { url: "/sample/three-lines-cover.webp", width: 1280, height: 720, thumb: "/sample/three-lines-cover.webp" },
   categoryId: category.id,
   categoryName: category.name,
   kind: "file",
@@ -602,7 +611,7 @@ export const notice: NoticeView = {
 export const banner: BannerView = {
   id: "0195aa00-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
   title: "가을 맞이 전 강의 30% 할인",
-  image: { url: "/globe.svg", width: 1600, height: 600, thumb: "/globe.svg" },
+  image: { url: "/sample/banner-2.webp", width: 1600, height: 600, thumb: "/sample/banner-2.webp" },
   linkUrl: "/courses",
   headline: "",
   text: "",

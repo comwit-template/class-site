@@ -11,7 +11,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/lib/components/ui/dialog";
+import type { ImageAsset } from "@/lib/image";
 import type { CategoryView, CategoryInput } from "@/services/admin/state/courses";
+import { ImageUpload } from "./image-upload";
 export function CategoryDialog(props: {
   open: boolean;
   categories: CategoryView[];
@@ -23,10 +25,12 @@ export function CategoryDialog(props: {
   const [id, setId] = useState<string | undefined>();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [image, setImage] = useState<ImageAsset | null>(null);
   const reset = () => {
     setId(undefined);
     setName("");
     setSlug("");
+    setImage(null);
   };
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -48,6 +52,7 @@ export function CategoryDialog(props: {
                 setId(c.id);
                 setName(c.name);
                 setSlug(c.slug);
+                setImage(c.image);
               }}
             >
               {c.name}
@@ -58,7 +63,7 @@ export function CategoryDialog(props: {
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            void props.onSave({ id, name, slug }).then((ok) => ok && reset());
+            void props.onSave({ id, name, slug, image }).then((ok) => ok && reset());
           }}
         >
           <TextField label="카테고리명" required>
@@ -77,6 +82,14 @@ export function CategoryDialog(props: {
               required
             />
           </TextField>
+          <ImageUpload
+            label="사진"
+            folder="categories"
+            value={image}
+            onChange={setImage}
+            disabled={props.busy}
+            previewClassName="size-20 rounded-full object-cover"
+          />
           {props.error ? <Alert tone="destructive">{props.error}</Alert> : null}
           <div className="flex gap-2">
             <Button type="submit" disabled={props.busy}>

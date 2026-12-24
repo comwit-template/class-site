@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CourseDetailContent } from "./types";
 
 export const entityId = z.string().uuid();
 export const requestKey = z
@@ -44,12 +45,44 @@ export const lessonSchema = z.object({
   durationSeconds: z.number().int().min(0).max(24 * 60 * 60).default(0),
   isPreview: z.boolean().default(false),
   content: html,
+  image: imageSchema.nullable().default(null),
 });
 export const sectionSchema = z.object({
   id: entityId.optional(),
   title: z.string().trim().min(1).max(120),
   lessons: z.array(lessonSchema).max(200).default([]),
 });
+export const emptyDetail = (): CourseDetailContent => ({
+  works: [],
+  scenes: [],
+  supplies: [],
+  suppliesImage: null,
+});
+export const detailSchema = z
+  .object({
+    works: z.array(imageSchema).max(8).default([]),
+    scenes: z
+      .array(
+        z.object({
+          image: imageSchema,
+          title: z.string().trim().max(60).default(""),
+          text: z.string().trim().max(200).default(""),
+        }),
+      )
+      .max(12)
+      .default([]),
+    supplies: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).max(60),
+          note: z.string().trim().max(100).default(""),
+        }),
+      )
+      .max(20)
+      .default([]),
+    suppliesImage: imageSchema.nullable().default(null),
+  })
+  .default(emptyDetail);
 export const courseSchema = z
   .object({
     id: entityId.optional(),
@@ -59,6 +92,7 @@ export const courseSchema = z
     instructorId: entityId.nullable().default(null),
     summary: z.string().trim().max(300).default(""),
     description: html,
+    detail: detailSchema,
     thumbnail: imageSchema.nullable().default(null),
     level: z.enum(["beginner", "intermediate", "advanced"]).default("beginner"),
     price: money,
@@ -93,6 +127,7 @@ export const categorySchema = z.object({
   id: entityId.optional(),
   name: z.string().trim().min(1).max(60),
   slug: slug.pipe(z.string().max(80)),
+  image: imageSchema.nullable().default(null),
 });
 // ── 디지털 상품 ──────────────────────────────────────────────────
 export const productSchema = z
@@ -169,6 +204,7 @@ export const instructorSchema = z.object({
   title: z.string().trim().max(80).default(""),
   bio: z.string().trim().max(2000).default(""),
   image: imageSchema.nullable().default(null),
+  workImage: imageSchema.nullable().default(null),
 });
 
 // ── 수강 ─────────────────────────────────────────────────────────
@@ -351,10 +387,26 @@ export const courseFilterSchema = z.object({
   search: z.string().trim().max(120).default(""),
   category: z.string().trim().max(80).default(""),
   level: z.string().max(20).default(""),
+  instructor: z.string().max(64).default(""),
+  /** 한 차시가 이 시간(분) 안팎인 강의만. 0이면 거르지 않는다. */
+  minutes: z.number().int().min(0).max(240).default(0),
+  /** 이 강의들만(찜 목록). 비우면 거르지 않는다. */
+  ids: z.array(z.string().max(64)).max(100).default([]),
   sort: z
     .enum(["latest", "popular", "rating", "price_asc", "price_desc"])
     .default("latest"),
 });
+
+/** 거르지 않은 공개 목록. 화면마다 필요한 칸만 바꿔 쓴다. */
+export const anyCourse: z.infer<typeof courseFilterSchema> = {
+  search: "",
+  category: "",
+  level: "",
+  instructor: "",
+  minutes: 0,
+  ids: [],
+  sort: "latest",
+};
 
 export type CourseInput = z.infer<typeof courseSchema>;
 export type SectionInput = z.infer<typeof sectionSchema>;
@@ -397,11 +449,15 @@ export {
   formatDuration,
   formatOrderNumber,
   formatRating,
+  lessonMinutes,
+  formatLessonMinutes,
+  kstDay,
   youtubeVideoId,
   salePrice,
   couponDiscount,
   LESSON_COMPLETE_RATIO,
 } from "./format";
+export { resumeLesson } from "./resume";
 export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,

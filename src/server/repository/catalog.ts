@@ -107,6 +107,12 @@ export async function findPublic(filter: CourseFilter, pageable: PageRequest) {
     filter.level
       ? eq(courses.level, filter.level as CourseInput["level"])
       : undefined,
+    filter.instructor ? eq(courses.instructorId, filter.instructor) : undefined,
+    filter.ids.length ? inArray(courses.id, filter.ids) : undefined,
+    // `lessonMinutes` 와 같은 반올림으로 한 차시 평균 시간을 잰다.
+    filter.minutes
+      ? sql`${courses.lessonCount} > 0 AND ${courses.totalDurationSeconds} < ${filter.minutes * 60 + 30} * ${courses.lessonCount}`
+      : undefined,
     filter.search
       ? or(
           like(courses.title, `%${filter.search}%`),
@@ -194,30 +200,47 @@ export async function findLessonIds(db: Executor, courseId: string) {
   );
 }
 
-async function ensureUploadedImage(
+async function ensureUploadedImages(
   tx: Executor,
-  image: { url: string } | null,
+  images: ({ url: string } | null)[],
   folder: string,
 ) {
-  if (!image) return;
   const base = config.COMWIT_STORAGE_PUBLIC_BASE_URL?.replace(/\/$/, "");
-  ensure(
-    base && image.url.startsWith(`${base}/${folder}/`),
-    "업로드한 이미지만 사용할 수 있습니다.",
-  );
-  const key = decodeURIComponent(image.url.slice(base.length + 1));
-  const [asset] = await tx
-    .select()
+  const wanted = new Map<string, string>();
+  for (const image of images) {
+    if (!image) continue;
+    ensure(
+      base && image.url.startsWith(`${base}/${folder}/`),
+      "업로드한 이미지만 사용할 수 있습니다.",
+    );
+    const key = decodeURIComponent(image.url.slice(base.length + 1));
+    const value = JSON.stringify(image);
+    ensure(
+      (wanted.get(key) ?? value) === value,
+      "검증이 완료된 이미지를 선택해주세요.",
+    );
+    wanted.set(key, value);
+  }
+  if (!wanted.size) return;
+  const assets = await tx
+    .select({ key: mediaAssets.storageKey, image: mediaAssets.image })
     .from(mediaAssets)
     .where(
       and(
-        eq(mediaAssets.storageKey, key),
+        inArray(mediaAssets.storageKey, [...wanted.keys()]),
         eq(mediaAssets.status, "ready"),
         isNull(mediaAssets.deletedAt),
       ),
     );
-  ensure(asset?.image === JSON.stringify(image), "검증이 완료된 이미지를 선택해주세요.");
+  const ready = new Map(assets.map((asset) => [asset.key, asset.image]));
+  for (const [key, value] of wanted)
+    ensure(ready.get(key) === value, "검증이 완료된 이미지를 선택해주세요.");
 }
+const ensureUploadedImage = (
+  tx: Executor,
+  image: { url: string } | null,
+  folder: string,
+) => ensureUploadedImages(tx, [image], folder);
 export const verifyUploadedImage = ensureUploadedImage;
 
 /** 강의·섹션·레슨을 한 번에 저장한다. 빠진 섹션·레슨은 소프트 삭제한다. */
@@ -254,7 +277,17 @@ export async function save(input: CourseInput, actorId: string) {
         );
       ensure(instructor, "유효한 강사를 선택해주세요.");
     }
-    await ensureUploadedImage(tx, input.thumbnail, "courses");
+    await ensureUploadedImages(
+      tx,
+      [
+        input.thumbnail,
+        ...input.detail.works,
+        ...input.detail.scenes.map((scene) => scene.image),
+        input.detail.suppliesImage,
+        ...input.sections.flatMap((s) => s.lessons.map((l) => l.image)),
+      ],
+      "courses",
+    );
     const [duplicate] = await tx
       .select({ id: courses.id })
       .from(courses)
@@ -269,6 +302,7 @@ export async function save(input: CourseInput, actorId: string) {
       instructorId: input.instructorId,
       summary: input.summary,
       description: input.description,
+      detail: JSON.stringify(input.detail),
       thumbnail: input.thumbnail ? JSON.stringify(input.thumbnail) : null,
       level: input.level,
       price: input.price,
@@ -336,6 +370,7 @@ export async function save(input: CourseInput, actorId: string) {
           durationSeconds: lesson.durationSeconds,
           isPreview: lesson.isPreview,
           content: lesson.content,
+          image: lesson.image ? JSON.stringify(lesson.image) : null,
           ...updated(),
         };
         if (lesson.id)
@@ -404,6 +439,8 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
       .from(categories)
       .where(eq(categories.slug, input.slug));
     ensure(!duplicate || duplicate.id === id, "이미 사용 중인 카테고리 주소입니다.");
+    await ensureUploadedImage(tx, input.image, "categories");
+    const image = input.image ? JSON.stringify(input.image) : null;
     if (input.id) {
       const rows = await tx
         .select()
@@ -412,7 +449,7 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
       add(
         tx
           .update(categories)
-          .set({ name: input.name, slug: input.slug, ...updated() })
+          .set({ name: input.name, slug: input.slug, image, ...updated() })
           .where(eq(categories.id, id)),
       );
       ensure(rows.length, "카테고리를 찾을 수 없습니다.");
@@ -420,7 +457,7 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
       add(
         tx
           .insert(categories)
-          .values({ id, name: input.name, slug: input.slug, ...stamp() }),
+          .values({ id, name: input.name, slug: input.slug, image, ...stamp() }),
       );
     add(audit(tx, actorId, "category.saved", id));
     return id;
@@ -442,16 +479,40 @@ export async function findInstructors() {
     .orderBy(asc(instructors.name));
   return rows.map((r) => ({ ...r.instructor, courseCount: r.courseCount }));
 }
+/** 공개 강의가 있는 강사. 등록한 순서로 보여 준다. */
+export async function findPublicInstructors() {
+  const db = await getDb();
+  const rows = await db
+    .select({ instructor: instructors, courseCount: count(courses.id) })
+    .from(instructors)
+    .innerJoin(
+      courses,
+      and(
+        eq(courses.instructorId, instructors.id),
+        eq(courses.status, "published"),
+        isNull(courses.deletedAt),
+      ),
+    )
+    .where(isNull(instructors.deletedAt))
+    .groupBy(instructors.id)
+    .orderBy(asc(instructors.createdAt), asc(instructors.id));
+  return rows.map((r) => ({ ...r.instructor, courseCount: r.courseCount }));
+}
 export async function saveInstructor(input: InstructorInput, actorId: string) {
   const db = await getDb();
   return atomic(async (tx, add) => {
     const id = input.id ?? uuid();
-    await ensureUploadedImage(tx, input.image, "instructors");
+    await ensureUploadedImages(
+      tx,
+      [input.image, input.workImage],
+      "instructors",
+    );
     const data = {
       name: input.name,
       title: input.title,
       bio: input.bio,
       image: input.image ? JSON.stringify(input.image) : null,
+      workImage: input.workImage ? JSON.stringify(input.workImage) : null,
       ...updated(),
     };
     if (input.id) {

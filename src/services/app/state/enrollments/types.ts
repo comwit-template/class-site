@@ -12,6 +12,8 @@ export type DomainState = {
   list: Query<Pageable<EnrollmentView>, { page: number }>;
   page: number;
   player: Query<PlayerView | null, string>;
+  /** 차시를 끝낸 날(하루 도장) */
+  stamps: Query<string[]>;
   certificates: Query<CertificateView[]>;
   certificate: Query<CertificateView | null, string>;
   /** 마지막 저장 결과(레슨별). 플레이어가 진도율 반영 뒤 참고용으로 둔다. */

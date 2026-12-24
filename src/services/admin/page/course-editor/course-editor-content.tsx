@@ -13,6 +13,7 @@ import { courseText } from "@/lib/ui-text";
 import { BasicSection } from "./basic-section";
 import { PricingSection } from "./pricing-section";
 import { DescriptionSection } from "./description-section";
+import { DetailSection } from "./detail-section";
 import { CurriculumSection } from "./curriculum-section";
 const statusLabels = { draft: "초안", published: "공개", archived: "보관" };
 export function CourseEditorContent({ courseId }: { courseId: string | null }) {
@@ -79,6 +80,11 @@ export function CourseEditorContent({ courseId }: { courseId: string | null }) {
               busy={courses.busy}
               onChange={courses.actions.updateDraft}
               onThumbnail={courses.actions.setThumbnail}
+            />
+            <DetailSection
+              detail={draft.detail}
+              busy={courses.busy}
+              onChange={(detail) => courses.actions.updateDraft({ detail })}
             />
             <CurriculumSection
               draft={draft}

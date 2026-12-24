@@ -5,23 +5,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCheckout, type ItemType } from "@/services/app/state/checkout";
 import { useUser } from "@/services/app/state/user";
+import { formatMoney } from "@/lib/course";
 import { sampleCourse } from "@/lib/course-mode";
-import { siteText, courseText } from "@/lib/ui-text";
+import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { Alert } from "@/lib/components/ui/alert";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Label } from "@/lib/components/ui/label";
 import { TextField } from "@/lib/components/ui/text-field";
+import { CheckoutItem } from "./checkout-item";
 import { CheckoutBodyBones } from "./skeleton";
 
 export { CheckoutSkeleton } from "./skeleton";
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md).
 // `/checkout/course/[id]`·`/checkout/product/[id]` 공용. 읽는 상태: useCheckout quote(.load({ itemType, itemId, couponCode })
 // — 쿠폰이 바뀌면 인자가 바뀌어 다시 받는다), checkout, mounted, isSaving, error. useUser me 는 레이아웃이 hydrate 한 것을 그대로 읽는다.
 // 흐름: 무료(quote.requiresContact) → 연락처 입력 → prepare({contact}) → free 면 continueUrl 로.
 //       유료 → prepare() → mount() 가 `#payment-method`·`#agreement` 에 토스 결제위젯을 그린다 → 결제 진행 → pay().
+const submit =
+  "mt-6 h-[52px] w-full rounded-full bg-sun px-6 text-[17px] font-bold hover:bg-sun-strong";
+
 export default function Checkout({
   itemType,
   itemId,
@@ -50,10 +54,6 @@ export default function Checkout({
   const actions = checkout.actions;
 
   const backHref = itemType === "course" ? `/courses/${itemId}` : `/products/${itemId}`;
-  const backLabel =
-    itemType === "course"
-      ? siteText.pages["course-detail"]
-      : siteText.pages["product-detail"];
   const continueHref = itemType === "course" ? `/learn/${itemId}` : "/account/products";
   const continueLabel =
     itemType === "course" ? siteText.pages["learn"] : siteText.pages["my-products"];
@@ -86,14 +86,14 @@ export default function Checkout({
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="app-body wrap pt-5 md:pt-12">
+      <h1 className="text-[22px] font-bold tracking-tight md:text-[28px]">
         {siteText.pages["checkout"]}
       </h1>
 
       {quote.isError ? (
         // 쿠폰 형식 오류(4자 미만·허용 외 문자)는 서버 검증에서 바로 던지므로 여기로 온다. 쿠폰을 지워 되돌릴 수 있어야 한다.
-        <div className="mt-8 flex flex-col items-start gap-2">
+        <div className="mt-8 flex flex-col items-start gap-3">
           <p className="text-body text-destructive">{quote.error}</p>
           {checkout.couponCode ? (
             <Button
@@ -104,138 +104,139 @@ export default function Checkout({
                 actions.setCoupon("");
               }}
             >
-              쿠폰 제거
+              쿠폰 지우기
             </Button>
           ) : (
-            <Link href="/login" className="text-body-sm underline">
-              {siteText.pages["login"]}
-            </Link>
+            <Button asChild variant="outline">
+              <Link href={sampleCourse ? "/courses" : "/login"}>
+                {siteText.pages[sampleCourse ? "courses" : "login"]}
+              </Link>
+            </Button>
           )}
         </div>
       ) : quote.isLoading || !data ? (
         <CheckoutBodyBones />
       ) : (
-        <>
-          <section className="mt-8">
-            <p className="text-body-sm text-muted-foreground">
-              {data.itemType === "course" ? courseText.courses : courseText.products}
-            </p>
-            <p className="text-title-md">{data.itemTitle}</p>
-            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
-              <dt className="text-muted-foreground">정가</dt>
-              <dd>{data.listPriceLabel}</dd>
-              <dt className="text-muted-foreground">쿠폰 할인</dt>
-              <dd>
-                {data.couponDiscountLabel}
-                {data.couponCode ? ` (${data.couponCode})` : ""}
+        <div className="mt-6 grid items-start gap-8 md:mt-9 md:grid-cols-[minmax(0,1fr)_400px] md:gap-16">
+          <CheckoutItem itemType={itemType} itemId={itemId} title={data.itemTitle} />
+
+          <div>
+            <dl className="grid grid-cols-[1fr_auto] gap-y-2.5 text-body">
+              <dt className="text-soft-foreground">클래스 값</dt>
+              <dd className="text-right">{data.listPriceLabel}</dd>
+              {data.discount ? (
+                <>
+                  <dt className="text-soft-foreground">할인</dt>
+                  <dd className="text-right">−{formatMoney(data.discount)}</dd>
+                </>
+              ) : null}
+              {data.couponDiscount ? (
+                <>
+                  <dt className="text-soft-foreground">쿠폰 {data.couponCode}</dt>
+                  <dd className="text-right">−{data.couponDiscountLabel}</dd>
+                </>
+              ) : null}
+              <dt className="border-t border-border pt-4 text-[17px] font-semibold">
+                {sampleCourse ? "합계" : "결제 금액"}
+              </dt>
+              <dd className="border-t border-border pt-4 text-right text-[22px] font-bold tracking-tight">
+                {data.totalLabel}
               </dd>
-              <dt className="text-muted-foreground">결제 금액</dt>
-              <dd>{data.totalLabel}</dd>
             </dl>
-          </section>
 
-          {data.alreadyEnrolled ? (
-            <Alert className="mt-6">
-              {data.itemType === "course"
-                ? "이미 수강 중인 강의입니다."
-                : "이미 구매한 상품입니다."}{" "}
-              <Link href={continueHref} className="underline">
-                {continueLabel}
-              </Link>
-            </Alert>
-          ) : (
-            <>
-              {/* 쿠폰은 항상 보인다. 쿠폰으로 0원이 되어 requiresContact 로 바뀌어도 제거해 되돌릴 수 있어야 한다. */}
-              <section
-                className="mt-6 flex max-w-md flex-col gap-2"
-                hidden={sampleCourse}
-              >
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="쿠폰 코드"
-                    value={couponInput}
-                    onChange={(event) => setCouponInput(event.target.value)}
-                    disabled={checkout.mounted}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={checkout.mounted || checkout.isSaving}
-                    onClick={() => actions.setCoupon(couponInput)}
-                  >
-                    적용
-                  </Button>
-                </div>
-                {data.couponError ? (
-                  <p className="text-body-sm text-destructive">{data.couponError}</p>
-                ) : null}
-              </section>
-
-              {requiresContact ? (
-                // 무료 신청: 결제 없이 연락처(리드)를 받아 바로 개설한다. 형식 검증은 서버(leadContactSchema)가 한다.
-                <section className="mt-6 flex max-w-md flex-col gap-3">
-                  <h2 className="text-title-md">신청자 정보</h2>
-                  <TextField label="이름" required>
+            {data.alreadyEnrolled ? (
+              <div className="mt-6">
+                <p className="text-body font-medium">
+                  {data.itemType === "course"
+                    ? "이미 듣고 있는 클래스예요."
+                    : "이미 신청한 묶음이에요."}
+                </p>
+                <Button asChild variant="plain" size="none" className={submit}>
+                  <Link href={continueHref}>{continueLabel}</Link>
+                </Button>
+              </div>
+            ) : (
+              <>
+                {/* 쿠폰은 항상 보인다. 쿠폰으로 0원이 되어 requiresContact 로 바뀌어도 제거해 되돌릴 수 있어야 한다. */}
+                <section className="mt-6" hidden={sampleCourse}>
+                  <div className="flex gap-2">
                     <Input
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      autoComplete="name"
+                      placeholder="쿠폰 코드"
+                      aria-label="쿠폰 코드"
+                      className="h-11"
+                      value={couponInput}
+                      onChange={(event) => setCouponInput(event.target.value)}
+                      disabled={checkout.mounted}
                     />
-                  </TextField>
-                  <TextField label="이메일" required>
-                    <Input
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      autoComplete="email"
-                    />
-                  </TextField>
-                  <TextField label="연락처">
-                    <Input
-                      type="tel"
-                      value={phone}
-                      onChange={(event) => setPhone(event.target.value)}
-                      placeholder="010-0000-0000"
-                      autoComplete="tel"
-                    />
-                  </TextField>
-                  <Label className="font-normal">
-                    <Checkbox
-                      checked={consent}
-                      onCheckedChange={(checked) => setConsent(checked)}
-                    />
-                    안내 메일·문자 수신 동의
-                  </Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-11"
+                      disabled={checkout.mounted || checkout.isSaving}
+                      onClick={() => actions.setCoupon(couponInput)}
+                    >
+                      적용
+                    </Button>
+                  </div>
+                  {data.couponError ? (
+                    <p className="mt-2 text-body-sm text-destructive">{data.couponError}</p>
+                  ) : null}
                 </section>
-              ) : null}
 
-              {sampleCourse ? (
-                <Alert className="mt-6 max-w-md">
-                  견본 플랫폼이라 결제 없이 바로 열려요. 신청과 진도는 이
-                  브라우저에만 남아요.
-                </Alert>
-              ) : null}
-              {checkout.error ? (
-                <Alert tone="destructive" className="mt-6">
-                  {checkout.error}
-                </Alert>
-              ) : null}
+                {requiresContact ? (
+                  // 무료 신청: 결제 없이 연락처(리드)를 받아 바로 개설한다. 형식 검증은 서버(leadContactSchema)가 한다.
+                  <section className="mt-8 flex flex-col gap-4">
+                    <h2 className="text-title-lg">신청하는 사람</h2>
+                    <TextField label="이름" required>
+                      <Input
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        autoComplete="name"
+                      />
+                    </TextField>
+                    <TextField label="이메일" required>
+                      <Input
+                        type="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        autoComplete="email"
+                      />
+                    </TextField>
+                    <TextField label="연락처">
+                      <Input
+                        type="tel"
+                        value={phone}
+                        onChange={(event) => setPhone(event.target.value)}
+                        placeholder="010-0000-0000"
+                        autoComplete="tel"
+                      />
+                    </TextField>
+                    <Label className="font-normal">
+                      <Checkbox
+                        checked={consent}
+                        onCheckedChange={(checked) => setConsent(checked)}
+                      />
+                      안내 메일·문자 수신 동의
+                    </Label>
+                  </section>
+                ) : null}
 
-              <section className="mt-6 flex flex-col gap-3">
+                {checkout.error ? (
+                  <Alert tone="destructive" className="mt-6">
+                    {checkout.error}
+                  </Alert>
+                ) : null}
+
                 {!checkout.mounted ? (
                   <Button
                     type="button"
-                    className="w-fit"
+                    variant="plain"
+                    size="none"
+                    className={submit}
                     disabled={checkout.isSaving || !contactReady}
                     onClick={startPayment}
                   >
-                    {sampleCourse
-                      ? "견본으로 신청하기"
-                      : data.isFree
-                      ? data.itemType === "course"
-                        ? "무료로 수강 신청"
-                        : "무료로 받기"
-                      : "결제하기"}
+                    {sampleCourse || data.isFree ? "신청하고 바로 듣기" : "결제하기"}
                   </Button>
                 ) : null}
                 {/* 토스 결제위젯 컨테이너. mount() 가 그리기 전엔 비어 있다(항상 렌더). */}
@@ -244,24 +245,31 @@ export default function Checkout({
                 {checkout.mounted && checkout.checkout ? (
                   <Button
                     type="button"
-                    className="w-fit"
+                    variant="plain"
+                    size="none"
+                    className={submit}
                     disabled={checkout.isSaving}
                     onClick={() => actions.pay()}
                   >
-                    결제 진행 ({data.totalLabel})
+                    {data.totalLabel} 결제하기
                   </Button>
                 ) : null}
-              </section>
-            </>
-          )}
-        </>
+                {sampleCourse ? (
+                  <p className="mt-4 text-body-sm break-keep text-soft-foreground">
+                    견본이라 실제로 결제되지 않아요. 신청과 진도는 이 브라우저에만
+                    남아요.
+                  </p>
+                ) : null}
+              </>
+            )}
+            <p className="mt-6 text-center text-body-sm">
+              <Link href={backHref} className="underline underline-offset-4">
+                클래스 다시 보기
+              </Link>
+            </p>
+          </div>
+        </div>
       )}
-
-      <p className="mt-8 text-body-sm">
-        <Link href={backHref} className="underline">
-          {backLabel}
-        </Link>
-      </p>
     </main>
   );
 }

@@ -2,167 +2,58 @@
 
 import Link from "next/link";
 import { useCatalog } from "@/services/app/state/catalog";
-import type { ProductFilter } from "@/lib/course";
-import { courseText } from "@/lib/ui-text";
-import { Input } from "@/lib/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/lib/components/ui/select";
 import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
+import { Photo } from "@/services/app/_components/photo";
 
-// 읽는 상태: useCatalog products(.suspend — 필터·페이지는 모델의 productFilter/productPage), categories(.suspend).
-// CourseList 와 같은 규칙: 직접 진입은 SSR, 다시 돌아오면 캐시로 바로, 필터·페이지 변경은 keepPreviousData 로 지금 목록 유지.
+// 읽는 상태: useCatalog products(.suspend — 필터·페이지는 모델의 productFilter/productPage).
+// CourseList 와 같은 규칙: 직접 진입은 SSR, 다시 돌아오면 캐시로 바로, 페이지 변경은 keepPreviousData 로 지금 목록 유지.
 // 카드는 평범한 <Link>. product query 의 `seed` 가 이 목록 항목으로 상세 첫 화면을 바로 그린다(state.ai.md → Detail seed).
-const ALL = "all";
-const KINDS = [
-  { value: "file", label: "파일" },
-  { value: "bundle", label: "강의 묶음" },
-] as const;
-const SORTS = [
-  { value: "latest", label: "최신순" },
-  { value: "popular", label: "인기순" },
-  { value: "price_asc", label: "낮은 가격순" },
-  { value: "price_desc", label: "높은 가격순" },
-] as const;
-
 export function ProductList() {
   const catalog = useCatalog((state) => ({
     list: state.products.suspend({
       filter: state.productFilter,
       pageable: { page: state.productPage, limit: 20 },
     }),
-    filter: state.productFilter,
-    categories: state.categories.suspend(),
     actions: state.actions,
   }));
   const list = catalog.list;
-  const change = (filter: Partial<ProductFilter>) =>
-    catalog.actions.setProductFilter(filter);
-
+  if (list.isError)
+    return <p className="mt-8 text-body text-destructive">{list.error}</p>;
+  if (!list.data.items.length)
+    return <EmptyState className="mt-8" title="아직 묶음이 없어요" />;
   return (
     <>
-
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Input
-          placeholder={courseText.search}
-          defaultValue={catalog.filter.search}
-          onKeyDown={(event) => {
-            if (event.key === "Enter")
-              change({
-                search: event.currentTarget.value,
-              });
-          }}
-          className="w-60"
-        />
-        <Select
-          value={catalog.filter.category || ALL}
-          onValueChange={(value) =>
-            change({
-              category: value === ALL ? "" : value,
-            })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={courseText.all} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{courseText.all}</SelectItem>
-            {catalog.categories.data.map((category) => (
-              <SelectItem key={category.id} value={category.slug}>
-                {category.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={catalog.filter.kind || ALL}
-          onValueChange={(value) =>
-            change({
-              kind: value === ALL ? "" : value,
-            })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={courseText.all} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{courseText.all}</SelectItem>
-            {KINDS.map((kind) => (
-              <SelectItem key={kind.value} value={kind.value}>
-                {kind.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={catalog.filter.sort}
-          onValueChange={(value) =>
-            change({
-              sort: value as (typeof SORTS)[number]["value"],
-            })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SORTS.map((sort) => (
-              <SelectItem key={sort.value} value={sort.value}>
-                {sort.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {list.isError ? (
-        <p className="mt-8 text-body text-destructive">{list.error}</p>
-      ) : list.data.items.length === 0 ? (
-        <EmptyState className="mt-8" title={courseText.empty} />
-      ) : (
-        <ul
-          aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-4">
-          {list.data.items.map((product) => (
-            <li key={product.id}>
-              <Link href={`/products/${product.id}`} className="block">
-                {product.thumbnail ? (
-                  <img
-                    src={product.thumbnail.thumb ?? product.thumbnail.url}
-                    width={product.thumbnail.width}
-                    height={product.thumbnail.height}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-32 w-auto"
-                  />
+      <ul
+        aria-busy={list.isFetching}
+        className="mt-5 grid gap-x-5 gap-y-10 md:mt-9 md:grid-cols-3"
+      >
+        {list.data.items.map((product) => (
+          <li key={product.id}>
+            <Link href={`/products/${product.id}`} className="group block">
+              <Photo
+                image={product.thumbnail}
+                className="aspect-[3/2] w-full rounded-card transition-opacity group-hover:opacity-90"
+              />
+              <h2 className="mt-4 text-title-lg break-keep">{product.title}</h2>
+              <p className="mt-1 text-body break-keep text-soft-foreground">
+                {product.summary}
+              </p>
+              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-body font-semibold">
+                {product.courseCount > 0
+                  ? `클래스 ${product.courseCount}개`
+                  : `파일 ${product.fileCount}개`}{" "}
+                · {product.priceLabel}
+                {product.originalPriceLabel ? (
+                  <s className="text-body-sm font-normal text-muted-foreground">
+                    {product.originalPriceLabel}
+                  </s>
                 ) : null}
-                <p className="text-title-md">{product.title}</p>
-                <p className="text-body-sm text-soft-foreground">{product.summary}</p>
-                <p className="text-body-sm text-muted-foreground">
-                  {product.kindLabel} · {product.categoryName ?? "—"} · 파일{" "}
-                  {product.fileCount}개
-                  {product.courseCount > 0 ? ` · 강의 ${product.courseCount}개` : ""}
-                </p>
-                <p className="text-body">
-                  {product.priceLabel}
-                  {product.originalPriceLabel ? (
-                    <span className="ml-2 text-muted-foreground line-through">
-                      {product.originalPriceLabel}
-                    </span>
-                  ) : null}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <Pager
         page={list.data.page}
         totalPages={list.data.totalPages}

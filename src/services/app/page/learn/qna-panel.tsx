@@ -45,15 +45,14 @@ export function QnaPanel({
   return (
     <section className="flex flex-col gap-4">
       <h2 className="text-title-lg">
-        {courseText.questions}
-        <span className="ml-2 text-body-sm text-muted-foreground">
-          {questions.data.total}
-        </span>
+        이 차시에서 궁금한 것{questions.data.total ? ` ${questions.data.total}` : ""}
       </h2>
 
       <div className="flex max-w-2xl flex-col gap-2">
         <Input
-          placeholder="질문 제목 (2자 이상)"
+          placeholder="한 줄로 적어 주세요"
+          aria-label="질문 제목"
+          className="h-11"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
@@ -61,11 +60,12 @@ export function QnaPanel({
           key={askKey}
           toolbar={QNA_TOOLBAR}
           onChange={setContent}
-          placeholder="궁금한 점을 적어주세요."
+          placeholder="어느 장면에서 막혔는지 적으면 답하기 쉬워요."
           aria-label="질문 내용"
         />
         <Button
           type="button"
+          size="lg"
           className="w-fit"
           disabled={
             community.isSaving ||
@@ -95,7 +95,7 @@ export function QnaPanel({
       ) : questions.isLoading ? (
         <p className="text-body-sm text-muted-foreground">{courseText.loading}</p>
       ) : questions.data.items.length === 0 ? (
-        <p className="text-body-sm text-muted-foreground">{courseText.empty}</p>
+        <p className="text-body text-soft-foreground">아직 질문이 없어요.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {questions.data.items.map((question) => (

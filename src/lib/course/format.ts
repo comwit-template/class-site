@@ -19,6 +19,16 @@ export function formatDuration(seconds: number): string {
   return `${Math.max(1, minutes)}분`;
 }
 
+/** 한 차시에 걸리는 시간(평균, 분). */
+export const lessonMinutes = (totalSeconds: number, count: number) =>
+  count && totalSeconds ? Math.max(1, Math.round(totalSeconds / count / 60)) : 0;
+export const formatLessonMinutes = (minutes: number) =>
+  minutes ? `한 차시 ${minutes}분` : "";
+
+/** 한국 날짜 `2026-12-24`. 하루 도장의 단위다. */
+export const kstDay = (time: Date | number) =>
+  new Date(Number(time) + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 /** Display only. Full identifiers remain available for queries and operations. */
 export function formatOrderNumber(number: string): string {
   return `ORD-${number.slice(-12).toUpperCase()}`;

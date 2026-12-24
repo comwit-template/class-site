@@ -1,6 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { bannerSchema, courseSchema } from "@/lib/course";
+import {
+  anyCourse,
+  bannerSchema,
+  courseSchema,
+  kstDay,
+  resumeLesson,
+} from "@/lib/course";
 import {
   sampleCatalog,
   sampleCheckout,
@@ -32,7 +38,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const { courses, categories, instructors, products, banners } = sampleData;
 const page = { page: 1, limit: 50 };
-const everything = { search: "", category: "", level: "", sort: "latest" } as const;
+const everything = anyCourse;
 
 it("links every course, bundle and banner to something that exists", () => {
   for (const course of courses) {
@@ -97,6 +103,47 @@ it("lists by category and keeps unopened lessons closed until enrolment", async 
   await expect(sampleEnrollments.player(first.id)).rejects.toThrow("수강 신청");
 });
 
+it("narrows by lesson time, teacher and saved ids the way the live query does", async () => {
+  const ids = async (patch: Partial<typeof anyCourse>) =>
+    (await sampleCatalog.findAll({ ...anyCourse, ...patch }, page)).items.map(
+      (course) => course.id,
+    );
+  for (const minutes of [10, 15, 20])
+    expect(await ids({ minutes })).toEqual(
+      courses
+        .filter((course) => course.lessonMinutes <= minutes)
+        .map((course) => course.id),
+    );
+  // 홈의 첫 선택(15분)과 가장 짧은 선택이 PC 네 칸을 채운다.
+  expect(await ids({ minutes: 10 })).toHaveLength(4);
+  expect(await ids({ minutes: 15 })).toHaveLength(8);
+  const [teacher] = instructors;
+  expect(await ids({ instructor: teacher.id })).toHaveLength(2);
+  expect(await ids({ ids: [courses[3].id] })).toEqual([courses[3].id]);
+});
+
+it("resumes at the first lesson that is not finished", async () => {
+  const { sections } = courses[0];
+  const lessons = sections.flatMap((section) => section.lessons);
+  const done = (index: number) => ({
+    lessonId: lessons[index].id,
+    positionSeconds: 0,
+    completed: true,
+  });
+  const at = (progress: ReturnType<typeof done>[], last: number | null) =>
+    resumeLesson({
+      sections,
+      progress,
+      lastLessonId: last === null ? null : lessons[last].id,
+    })?.id;
+  expect(at([], null)).toBe(lessons[0].id);
+  expect(at([], 2)).toBe(lessons[2].id);
+  expect(at([done(0)], 0)).toBe(lessons[1].id);
+  // 마지막 차시를 먼저 끝냈으면 앞으로 돌아가 남은 차시를 연다.
+  expect(at([done(lessons.length - 1)], lessons.length - 1)).toBe(lessons[0].id);
+  expect(at(lessons.map((_, index) => done(index)), 3)).toBe(lessons[3].id);
+});
+
 it("opens every course of a bundle", async () => {
   const [bundle] = products;
   await sampleCheckout.prepare({
@@ -152,6 +199,7 @@ it.each([
       completed: false,
     });
     expect(result).toMatchObject({ completed: false, completedLessons: 0 });
+    expect(await sampleEnrollments.stamps()).toEqual([]);
     for (const lesson of lessons)
       result = await sampleEnrollments.saveProgress({
         lessonId: lesson.id,
@@ -159,6 +207,7 @@ it.each([
         completed: true,
       });
     expect(result).toMatchObject({ progressPercent: 100 });
+    expect(await sampleEnrollments.stamps()).toEqual([kstDay(Date.now())]);
     expect(await sampleEnrollments.certificate(result.certificateId!)).toMatchObject(
       { courseTitle: course.title },
     );

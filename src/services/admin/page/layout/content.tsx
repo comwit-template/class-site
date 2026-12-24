@@ -1,5 +1,6 @@
 "use client";
 
+import { siteInfo } from "@/lib/site-info";
 import {
   LayoutDashboard,
   UserRoundCog,
@@ -70,7 +71,7 @@ const adminBrand = (
   <span className="flex items-center gap-1.5">
     <GraduationCap className="size-7 text-primary" />
     <span className="text-title-md leading-none font-bold text-foreground">
-      Course Admin
+      {siteInfo.name} 관리
     </span>
   </span>
 );

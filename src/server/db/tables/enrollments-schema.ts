@@ -68,6 +68,7 @@ export const lessonProgress = sqliteTable(
   (t) => [
     uniqueIndex("lesson_progress_uq").on(t.enrollmentId, t.lessonId),
     index("lesson_progress_lesson_idx").on(t.lessonId),
+    index("lesson_progress_day_idx").on(t.enrollmentId, t.completedAt),
     check("lesson_progress_position_check", sql`${t.positionSeconds} >= 0`),
   ],
 );

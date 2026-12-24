@@ -9,13 +9,13 @@ import { Button } from "@/lib/components/ui/button";
  */
 export function ProductNotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-6 py-16">
-      <h1 className="text-display-sm text-balance">상품을 찾을 수 없습니다</h1>
+    <main className="app-body wrap flex flex-col items-start gap-3 pt-5 md:pt-12">
+      <h1 className="text-[22px] font-bold tracking-tight md:text-[28px]">찾는 묶음이 없어요</h1>
       <p className="text-body text-soft-foreground">
-        판매가 끝났거나 주소가 바뀐 상품입니다.
+        공개가 끝났거나 주소가 바뀌었어요.
       </p>
       <Button asChild className="mt-2">
-        <Link href="/products">자료 목록으로</Link>
+        <Link href="/products">묶음 클래스 보기</Link>
       </Button>
     </main>
   );
