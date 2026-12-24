@@ -6,6 +6,7 @@ import {
 } from "@comwit/state";
 import { catalog as api } from "../source";
 import {
+  anyCourse,
   emptyPage,
   type CourseSummary,
   type CourseView,
@@ -31,6 +32,12 @@ export const domain = model<DomainState>({
     queryFn: (arg) => api.findAll(arg.filter, arg.pageable),
     placeholderData: keepPreviousData,
   }),
+  // 홈의 완성작 모음. 같은 화면의 시간 목록과 조건이 달라 따로 둔다. 한 query 를 두 조건으로 함께 읽으면
+  // keepPreviousData 가 다른 조건의 목록을 잠깐 보여 준다.
+  works: query<Pageable<CourseSummary>>({
+    initialData: emptyPage<CourseSummary>(),
+    queryFn: () => api.findAll(anyCourse, { page: 1, limit: 12 }),
+  }),
   isSaving: false,
   error: null,
   // 상세의 seed 는 같은 모델의 목록 항목이다. 목록에서 들어오면 `.suspend(id)` 가 기다리지 않고 그 항목을
@@ -40,7 +47,9 @@ export const domain = model<DomainState>({
     initialData: null,
     queryFn: (id) => api.find(id),
     seed: (id, { state }: QuerySeedContext<DomainState>) =>
-      state.list.data.items.find((course) => course.id === id),
+      [...state.list.data.items, ...state.works.data.items].find(
+        (course) => course.id === id,
+      ),
   }),
   categories: query<CategoryView[]>({
     initialData: [],

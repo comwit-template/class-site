@@ -23,6 +23,8 @@ export type QuestionArgs = {
 };
 export type DomainState = {
   list: Query<Pageable<CourseSummary>, ListArgs>;
+  /** 홈의 완성작 모음 */
+  works: Query<Pageable<CourseSummary>>;
   isSaving: boolean;
   error: string | null;
   /**

@@ -1,17 +1,11 @@
 "use client";
 import Link from "next/link";
-import { anyCourse } from "@/lib/course";
 import { useCatalog } from "@/services/app/state/catalog";
 import { Photo } from "@/services/app/_components/photo";
 
 /** 완성작 모음. 관리자 상세페이지의 완성작 첫 사진이 나온다. */
 export function WorkWall() {
-  const list = useCatalog((state) =>
-    state.list.suspend({
-      filter: anyCourse,
-      pageable: { page: 1, limit: 12 },
-    }),
-  );
+  const list = useCatalog((state) => state.works.suspend());
   if (!list.data.items.some((course) => course.work)) return null;
   return (
     <section className="mt-16 md:mt-24">

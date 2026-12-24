@@ -245,7 +245,7 @@ export default function Learn({
             <section className={cn("pt-5 md:pt-8", tab !== "note" && "max-md:hidden")}>
               <MarkdownViewer
                 value={lesson.content}
-                className={cn(sectionMarkdown, "text-[17px] leading-[1.75]")}
+                className={cn(sectionMarkdown, "break-keep text-[17px] leading-[1.75]")}
               />
             </section>
           ) : (

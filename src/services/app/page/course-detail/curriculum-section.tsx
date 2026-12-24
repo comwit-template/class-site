@@ -68,7 +68,7 @@ export function CurriculumSection({ sections }: { sections: SectionView[] }) {
                         {lesson.content ? (
                           <MarkdownViewer
                             value={lesson.content}
-                            className={`mt-4 ${sectionMarkdown}`}
+                            className={`mt-4 break-keep ${sectionMarkdown}`}
                           />
                         ) : null}
                       </div>

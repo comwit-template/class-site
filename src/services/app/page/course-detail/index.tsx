@@ -59,7 +59,7 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
 
   return (
     <main className="app-body has-bottom-bar">
-      <div className="md:wrap md:grid md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] md:items-start md:gap-12 md:pt-10">
+      <div className="md:wrap md:grid md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] md:items-start md:gap-8 lg:gap-12 md:pt-10">
         <CourseGallery course={course} detail={full?.detail ?? null} />
         <CourseSummaryPanel course={course} full={full} />
       </div>

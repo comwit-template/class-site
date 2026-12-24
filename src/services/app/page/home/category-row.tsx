@@ -9,12 +9,12 @@ export function CategoryRow() {
   if (!categories.length) return null;
   return (
     <nav aria-label="분야" className="wrap mt-5 md:mt-7">
-      <ul className="grid grid-cols-6 gap-x-1 gap-y-4 md:flex md:flex-wrap md:justify-between md:gap-x-6">
+      <ul className="grid grid-cols-6 gap-x-1 gap-y-4 lg:flex lg:justify-between">
         {categories.map((category) => (
           <li key={category.id}>
             <Link
               href={`/courses?category=${category.slug}`}
-              className="group flex flex-col items-center gap-2 md:flex-row md:gap-3.5"
+              className="group flex flex-col items-center gap-2 lg:flex-row lg:gap-3.5"
             >
               <Photo
                 small
@@ -22,7 +22,7 @@ export function CategoryRow() {
                 image={category.image}
                 className="aspect-square w-full max-w-[52px] rounded-full md:max-w-16"
               />
-              <span className="text-caption font-medium whitespace-nowrap underline-offset-4 group-hover:underline md:text-[17px] md:font-semibold">
+              <span className="text-caption font-medium whitespace-nowrap underline-offset-4 group-hover:underline md:text-label lg:text-[17px] lg:font-semibold">
                 {category.name}
               </span>
             </Link>
