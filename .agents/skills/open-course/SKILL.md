@@ -60,7 +60,8 @@ Run only the missing steps. Never print environment values.
    `upsert_envs`, see Deploy step 1 in `AGENTS.md`; the local one in `.env`, without
    `SITE_URL`), `PLATFORM_NAME`, and
    different long random values for `APP_AUTH_SECRET` and `ADMIN_AUTH_SECRET` if
-   missing. Keep existing secrets, since changing them signs everyone out. Set the admin
+   missing. Add `REFUND_WINDOW_DAYS` or `REFUND_FULL_PROGRESS` only when the owner wants a more
+   generous refund. Keep existing secrets, since changing them signs everyone out. Set the admin
    path with `pnpm admin:path` and register `NEXT_PUBLIC_ADMIN_BASE_PATH` too.
 9. **Admin account.** The owner chooses the login ID and password. Follow
    `src/services/admin/.ai.md`; never invent or show them.
@@ -80,6 +81,7 @@ certificates; leave out what is unknown and list it at the end.
 | Categories, instructors | `categories` and `teachers` in `src/lib/sample-course/items.ts` |
 | Courses, prices, curriculum, video addresses, works, scenes, supplies | `courses` in the same file. Replace the sample courses; do not mix them with real ones. A lesson takes an unlisted YouTube address or a video file address, never an upload. |
 | Bundles, banners, guide pages | `bundles`, `banners` and `notices` in the same file. They point at course ids, so change them with the courses. A banner's `color` matches the edge of its photo. |
+| Refund rule | "Refunds" in `AGENTS.md`. Blank means the default: only opened lessons are deducted. If the owner gives a more generous rule, set the two settings in step 8 and rewrite the refund notice in `notices` with `refundPolicy({ windowDays, fullProgress })`. Do not build a stricter one. |
 | Words such as 클래스, 선생님, 차시 | `src/lib/ui-text.ts`, then `grep -rn "클래스\|선생님\|차시" src/services/app src/app` |
 | Colors | The `:root` block under "클래스 테마" in `src/app/globals.css`, the background in `src/app/manifest.ts`. `--sun` is only for surfaces. Keep text contrast at 4.5:1 or more. |
 | Photos | `public/sample/`, each with a small copy named `-s`; sizes are set in `pictureSize`. Use the owner's photos. Without photos, keep the sample ones that still fit, but not the instructors' portraits: an AI-made face must not stand for a real teacher. Give the owner the list of what to replace. |
@@ -108,6 +110,8 @@ certificates; leave out what is unknown and list it at the end.
 - Whatever is still a sample (courses, prices, instructors, operator details) must be
   replaced before selling. Enrolments made on the sample stayed in visitors'
   browsers and are not carried over.
+- Refunds: learners see the amount before asking, and 환불 신청 in the admin approves it. The
+  owner should read the refund notice before selling and confirm it fits their classes.
 - Paid enrolment opens only after payment is set up. Free courses work at once. When
   asked, continue with "Payment continuation" in `AGENTS.md`.
 

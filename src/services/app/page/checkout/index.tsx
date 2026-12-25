@@ -14,6 +14,7 @@ import { Alert } from "@/lib/components/ui/alert";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Label } from "@/lib/components/ui/label";
 import { TextField } from "@/lib/components/ui/text-field";
+import { RefundPolicy } from "@/services/app/_components/refund-estimate";
 import { CheckoutItem } from "./checkout-item";
 import { CheckoutBodyBones } from "./skeleton";
 
@@ -220,6 +221,8 @@ export default function Checkout({
                     </Label>
                   </section>
                 ) : null}
+
+                <RefundPolicy lines={data.refundPolicy} />
 
                 {checkout.error ? (
                   <Alert tone="destructive" className="mt-6">

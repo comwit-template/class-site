@@ -10,6 +10,10 @@ import {
   lessonMinutes,
   salePrice,
   youtubeVideoId,
+  formatWon,
+  refundPolicyLines,
+  refundView,
+  type RefundQuote,
   type BannerView,
   type CertificateView,
   type CommentView,
@@ -82,6 +86,7 @@ const labels: Record<string, string> = {
   cancelled: "취소",
   expired: "만료",
   refunded: "환불",
+  partially_refunded: "일부 환불",
   free: "무료",
   unpaid: "미결제",
   processing: "승인 중",
@@ -124,6 +129,7 @@ const historyLabels: Record<string, string> = {
   "payment.balance_synced": "결제 잔액 확인",
   "refund.requested": "환불 요청",
   "refund.succeeded": "환불 완료",
+  "refund.failed": "환불 실패",
   "refund.request_created": "환불 신청 접수",
   "refund.request_rejected": "환불 신청 거절",
   "enrollment.opened": "수강 시작",
@@ -369,7 +375,7 @@ export function presentPayment(
     amount: payment.amount,
     amountLabel: formatMoney(payment.amount),
     refundedAmount: payment.refundedAmount,
-    refundedLabel: formatMoney(payment.refundedAmount),
+    refundedLabel: formatWon(payment.refundedAmount),
     refundableAmount: payment.amount - payment.refundedAmount,
     mode: payment.mode,
     method: payment.method ?? "—",
@@ -391,6 +397,8 @@ export function presentPaymentRow(
 export function presentRefundRequest(
   request: typeof refundRequests.$inferSelect,
   order: typeof orders.$inferSelect,
+  refunded: number,
+  quote: RefundQuote | null,
 ): RefundRequestView {
   return {
     id: request.id,
@@ -400,6 +408,8 @@ export function presentRefundRequest(
     itemTitle: order.itemTitle,
     amount: order.total,
     amountLabel: formatMoney(order.total),
+    refundedLabel: formatWon(refunded),
+    quote: quote ? refundView(quote) : null,
     reason: request.reason,
     status: request.status,
     statusLabel: statusLabel(request.status),
@@ -427,9 +437,15 @@ export function presentOrderDetail(
       createdLabel: kstCompactDateTime(r.createdAt),
     })),
     refundRequest: order.refundRequest
-      ? presentRefundRequest(order.refundRequest, order)
+      ? presentRefundRequest(
+          order.refundRequest,
+          order,
+          order.payment?.refundedAmount ?? 0,
+          order.refundRequest.status === "pending" ? order.refundQuote : null,
+        )
       : null,
     canRequestRefund: order.canRequestRefund,
+    refundQuote: order.refundQuote ? refundView(order.refundQuote) : null,
     enrollmentId: order.enrollment?.id ?? null,
     purchaseId: order.purchase?.id ?? null,
     history: admin
@@ -615,8 +631,8 @@ export function presentSettings(
     name: data.name,
     mode: data.mode,
     orderExpiryMinutes: data.orderExpiryMinutes,
-    refundWindowDays: data.refundWindowDays,
-    refundProgressLimit: data.refundProgressLimit,
+    refundWindowDays: data.refund.windowDays,
+    refundFullProgress: data.refund.fullProgress,
     paymentReady: data.paymentReady,
     databaseReady: data.databaseReady,
     storageReady: data.storageReady,
@@ -642,6 +658,7 @@ export function presentQuote(
     totalLabel: formatMoney(data.total),
     isFree: data.total === 0,
     alreadyEnrolled: data.alreadyOwned,
+    refundPolicy: data.total ? refundPolicyLines(data.refundPolicy) : [],
   };
 }
 // ── 디지털 상품 ──────────────────────────────────────────────────

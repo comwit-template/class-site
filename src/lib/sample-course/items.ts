@@ -3,6 +3,8 @@
  * 사진은 `public/sample/` 에 `{강의 id}-{이름}.webp` 로 두고, 목록에 쓰는 작은 사진은 끝에 `-s` 를 붙인다(docs/photos.md).
  * `id` 는 주소로도 쓰므로 영문 소문자, 숫자, 하이픈만 쓴다. 소개와 차시 자료는 마크다운이다.
  */
+import { refundPolicy, refundPolicyLines } from "@/lib/course/refund";
+
 export type SamplePhoto =
   | "cover"
   | "work-1"
@@ -715,5 +717,14 @@ export const notices = [
     pinned: false,
     content:
       "보고 있는 차시의 질문 칸에 적으면 어느 장면인지 바로 알 수 있어요. 답이 달리면 같은 자리에서 볼 수 있어요.",
+  },
+  {
+    title: "환불은 들은 차시만큼만 빼요",
+    pinned: false,
+    content: `${refundPolicyLines(refundPolicy())
+      .map((line) => `- ${line}`)
+      .join(
+        "\n",
+      )}\n\n신청은 **신청 내역**에서 주문을 열어 하면 돼요. 돌려받을 금액을 먼저 보고 신청할 수 있어요.`,
   },
 ];

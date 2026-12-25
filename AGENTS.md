@@ -48,9 +48,9 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   >
   > 상호:
   > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
+  > 연락처와 주소, 영업시간:
   > 대표 클래스와 가격:
+  > 환불 기준:
   > 강사 이름과 소개:
   > 커리큘럼과 영상 주소:
   > 원하는 색이나 분위기:
@@ -70,6 +70,22 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   `scripts/seed/catalog.ts` together; the integration test compares all of them.
 - Saved courses (`src/services/app/state/saved.ts`) stay in the browser in live mode too.
 - 하루 도장 (day stamps) come from the days a lesson was completed (`enrollments.stamps`).
+
+### Refunds
+
+- One rule, one file: `src/lib/course/refund.ts`. Paid amount minus the lessons actually opened
+  (`paid ÷ lessons × opened`), nothing opened means everything back, no penalty. Server, both
+  screens, stories and the policy text all use it; never compute a refund elsewhere.
+- Never block a request by days or progress, and never add a setting that gives the learner less
+  than this. `REFUND_WINDOW_DAYS` (minimum 7) and `REFUND_FULL_PROGRESS` can only make it more
+  generous. The old `REFUND_PROGRESS_LIMIT` is ignored.
+- The admin may raise the amount with a reason, never lower it. The server recalculates on approval.
+- Any refund ends access to the course or files. Certificates stay.
+- When the owner fills in 환불 기준: a more generous rule goes into the two settings and the
+  "환불은 들은 차시만큼만 빼요" notice. If it is stricter than the rule above (a refund deadline,
+  a progress cap, a cancellation fee), do not build it. Say that the law for recorded online
+  classes (평생교육법 시행령 별표 3) deducts only what was studied, and that a lawyer or the
+  education office can confirm.
 
 ## Design
 
