@@ -63,12 +63,12 @@ export function BannerRail() {
               }
             />
             {banner.headline && (
-              <div className="absolute inset-x-5 top-5 md:inset-x-10 md:top-10 md:w-[42%]">
-                <p className="text-[22px] leading-tight font-bold tracking-tight break-keep md:text-[38px]">
+              <div className="absolute inset-x-5 top-5 md:inset-x-10 md:top-10 md:w-[34%] lg:w-[42%]">
+                <p className="text-[22px] leading-tight font-bold tracking-tight text-balance break-keep md:text-[28px] lg:text-[38px]">
                   {banner.headline}
                 </p>
                 {banner.text && (
-                  <p className="mt-1.5 text-body font-medium break-keep md:mt-3 md:text-[17px]">
+                  <p className="mt-1.5 text-body font-medium break-keep md:mt-3 lg:text-[17px]">
                     {banner.text}
                   </p>
                 )}
