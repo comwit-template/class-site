@@ -5,7 +5,8 @@ import type { CourseSummary, CourseView } from "@/lib/course";
 import { Button } from "@/lib/components/ui/button";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 import { MinutePie } from "@/services/app/_components/minute-pie";
-import { Photo } from "@/services/app/_components/photo";
+import { sampleCourse } from "@/lib/course-mode";
+import { TeacherPhoto } from "@/services/app/_components/teacher-photo";
 import { SaveButton } from "@/services/app/_components/save-button";
 
 type Props = { course: CourseSummary; full: CourseView | null };
@@ -66,17 +67,16 @@ export function CourseSummaryPanel({ course, full }: Props) {
       </dl>
       {course.instructorName ? (
         <a href="#teacher" className="mt-5 flex w-fit items-center gap-3">
-          {course.instructorImage ? (
-            <Photo
-              small
-              image={course.instructorImage}
-              className="size-11 rounded-full object-[50%_0%]"
-            />
-          ) : null}
+          <TeacherPhoto shape="avatar" image={course.instructorImage} />
           <span className="text-body font-medium underline-offset-4 hover:underline">
             {course.instructorName} 선생님
           </span>
         </a>
+      ) : sampleCourse ? (
+        <div className="mt-5 flex items-center gap-3">
+          <TeacherPhoto shape="avatar" />
+          <span className="text-body font-medium">선생님</span>
+        </div>
       ) : null}
       <p className="mt-6 flex flex-wrap items-baseline gap-x-2.5 text-[26px] font-bold tracking-tight max-md:hidden">
         {course.priceLabel}
