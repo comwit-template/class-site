@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createClient, type Client } from "@libsql/client";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { v7 as uuid } from "uuid";
@@ -184,10 +185,15 @@ it("filters by lesson time, teacher and saved ids in the database", async () => 
   );
   const [first] = (await publicCourses()).items;
   expect(await slugs({ ids: [first.id] })).toEqual([first.slug]);
-  const [{ instructorId }] = sampleData.courses;
-  expect(await slugs({ instructor: first.instructorId! })).toHaveLength(
-    sampleData.courses.filter((course) => course.instructorId === instructorId)
-      .length,
+  const instructorId = await catalogRepository.saveInstructor(
+    { name: "테스트 강사", title: "", bio: "", image: null, workImage: null },
+    "test-admin",
+  );
+  expect(await slugs({ instructor: instructorId })).toEqual([]);
+  await context.db!.update(schema.courses).set({ instructorId }).where(eq(schema.courses.id, first.id));
+  expect(await slugs({ instructor: instructorId })).toEqual([first.slug]);
+  expect(await catalogRepository.findPublicInstructors()).toContainEqual(
+    expect.objectContaining({ id: instructorId, courseCount: 1 }),
   );
 });
 

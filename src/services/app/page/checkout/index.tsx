@@ -123,7 +123,7 @@ export default function Checkout({
 
           <div>
             <dl className="grid grid-cols-[1fr_auto] gap-y-2.5 text-body">
-              <dt className="text-soft-foreground">클래스 값</dt>
+              <dt className="text-soft-foreground">{itemType === "course" ? "수강료" : "상품 금액"}</dt>
               <dd className="text-right">{data.listPriceLabel}</dd>
               {data.discount ? (
                 <>
@@ -149,8 +149,8 @@ export default function Checkout({
               <div className="mt-6">
                 <p className="text-body font-medium">
                   {data.itemType === "course"
-                    ? "이미 듣고 있는 클래스예요."
-                    : "이미 신청한 묶음이에요."}
+                    ? "이미 수강 중인 클래스입니다."
+                    : "이미 신청한 묶음입니다."}
                 </p>
                 <Button asChild variant="plain" size="none" className={submit}>
                   <Link href={continueHref}>{continueLabel}</Link>
@@ -230,6 +230,11 @@ export default function Checkout({
                   </Alert>
                 ) : null}
 
+                {sampleCourse ? (
+                  <p className="mt-4 text-body break-keep text-soft-foreground">
+                    실제 수강 신청이나 결제는 없습니다. 체험 내역과 진도는 이 브라우저에만 저장합니다.
+                  </p>
+                ) : null}
                 {!checkout.mounted ? (
                   <Button
                     type="button"
@@ -239,7 +244,7 @@ export default function Checkout({
                     disabled={checkout.isSaving || !contactReady}
                     onClick={startPayment}
                   >
-                    {sampleCourse || data.isFree ? "신청하고 바로 듣기" : "결제하기"}
+                    {sampleCourse ? "수강 체험 시작하기" : data.isFree ? "무료 신청하기" : "결제 수단 선택하기"}
                   </Button>
                 ) : null}
                 {/* 토스 결제위젯 컨테이너. mount() 가 그리기 전엔 비어 있다(항상 렌더). */}
@@ -257,17 +262,11 @@ export default function Checkout({
                     {data.totalLabel} 결제하기
                   </Button>
                 ) : null}
-                {sampleCourse ? (
-                  <p className="mt-4 text-body-sm break-keep text-soft-foreground">
-                    견본이라 실제로 결제되지 않아요. 신청과 진도는 이 브라우저에만
-                    남아요.
-                  </p>
-                ) : null}
               </>
             )}
             <p className="mt-6 text-center text-body-sm">
               <Link href={backHref} className="underline underline-offset-4">
-                클래스 다시 보기
+                {itemType === "course" ? "클래스 다시 보기" : "상품 다시 보기"}
               </Link>
             </p>
           </div>

@@ -177,7 +177,7 @@ export default function Learn({
                     {lesson.title}
                   </h1>
                   <p className="mt-1 text-body-sm text-soft-foreground md:text-body">
-                    {player.lessonCount}번 가운데 {index + 1}번째 ·{" "}
+                    {index + 1}차시 / 총 {player.lessonCount}차시 ·{" "}
                     {lesson.durationLabel}
                   </p>
                 </div>
@@ -312,8 +312,8 @@ function Stamp({ certificateId }: { certificateId: string | null }) {
       </span>
       <p className="text-body font-medium break-keep">
         {certificateId
-          ? "마지막 차시까지 모두 끝냈어요. 수료증이 나왔어요."
-          : "오늘 도장을 찍었어요. 내일도 한 차시만 이어 가요."}
+          ? "모든 차시를 마쳤습니다. 수료증을 확인할 수 있습니다."
+          : "오늘 날짜에 도장을 찍었어요."}
       </p>
     </div>
   );
@@ -366,7 +366,7 @@ function LessonMove({
           )}
         >
           <Check aria-hidden className="size-5" />
-          {done ? "모두 끝냈어요" : "이 차시 끝내기"}
+          {done ? "이 차시 완료" : "이 차시 끝내기"}
         </Button>
       )}
       {nextId ? (

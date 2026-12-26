@@ -27,7 +27,7 @@ export function BannerRail() {
     });
   }
   return (
-    <section aria-label="배너" className="relative pt-1 md:pt-6">
+    <section aria-label="배너" className="relative mt-12 md:mt-16">
       <div
         ref={rail}
         className="rail gap-3 md:gap-5"
@@ -43,7 +43,7 @@ export function BannerRail() {
             );
         }}
       >
-        {banners.map((banner, i) => (
+        {banners.map((banner) => (
           <div
             key={banner.id}
             style={{ background: banner.color || "var(--muted)" }}
@@ -54,8 +54,7 @@ export function BannerRail() {
               width={banner.image.width}
               height={banner.image.height}
               alt={banner.headline ? "" : banner.title}
-              loading={i < 2 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "auto"}
+              loading="lazy"
               className={
                 banner.headline
                   ? "absolute right-0 bottom-0 h-[212px] w-full object-cover object-[70%_60%] md:h-full md:w-auto md:[mask-image:linear-gradient(to_right,transparent,black_18%)]"

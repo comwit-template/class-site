@@ -211,7 +211,7 @@ export const siteText = {
     "product-detail": "묶음 클래스",
     "my-products": "신청한 묶음",
     saved: "찜한 클래스",
-    checkout: "신청하기",
+    checkout: "신청 정보 확인",
     "checkout-result": "신청 결과",
     learn: "수강하기",
     login: "로그인",

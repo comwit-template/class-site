@@ -29,7 +29,7 @@ function EnrolButton({ course, full }: Props) {
           ? "이어 보기"
           : course.isFree
             ? "무료로 시작하기"
-            : "신청하기"}
+            : "수강 신청하기"}
       </Link>
     </Button>
   );
@@ -51,7 +51,7 @@ export function CourseSummaryPanel({ course, full }: Props) {
         </p>
       ) : null}
       <dl className="mt-6 grid grid-cols-3 border-y border-border py-4">
-        <Fact label="한 차시">
+        <Fact label="차시당 평균">
           {course.lessonMinutes ? (
             <>
               <MinutePie minutes={course.lessonMinutes} className="size-5" />
@@ -61,16 +61,18 @@ export function CourseSummaryPanel({ course, full }: Props) {
             "—"
           )}
         </Fact>
-        <Fact label="차시">{course.lessonCount}번</Fact>
-        <Fact label="모두 합쳐">{course.totalDurationLabel}</Fact>
+        <Fact label="차시 수">총 {course.lessonCount}차시</Fact>
+        <Fact label="총 수업 시간">{course.totalDurationLabel}</Fact>
       </dl>
       {course.instructorName ? (
         <a href="#teacher" className="mt-5 flex w-fit items-center gap-3">
-          <Photo
-            small
-            image={course.instructorImage}
-            className="size-11 rounded-full object-[50%_0%]"
-          />
+          {course.instructorImage ? (
+            <Photo
+              small
+              image={course.instructorImage}
+              className="size-11 rounded-full object-[50%_0%]"
+            />
+          ) : null}
           <span className="text-body font-medium underline-offset-4 hover:underline">
             {course.instructorName} 선생님
           </span>

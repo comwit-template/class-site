@@ -132,8 +132,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             <div className="mt-4 max-w-xl">
               <RefundEstimate quote={order.refundRequest.quote} />
               <p className="mt-3 text-body-sm break-keep text-soft-foreground">
-                판매자가 확인하면 바로 환불해요. 그 전에 차시를 더 들으면 금액이
-                줄어요.
+                판매자가 확인한 뒤 바로 환불합니다. 그전에 차시를 더 들으면 환불 금액이 줄어들 수 있습니다.
               </p>
             </div>
           ) : null}
@@ -182,8 +181,8 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             <RefundEstimate quote={order.refundQuote} />
           </div>
           <p className="mt-3 text-body-sm break-keep text-soft-foreground">
-            신청한 뒤에 차시를 더 들으면 금액이 줄어요. 환불이 끝나면 이{" "}
-            {order.itemType === "course" ? "클래스는" : "상품은"} 더 볼 수 없어요.
+            신청 후 차시를 더 들으면 환불 금액이 줄어들 수 있습니다. 환불 후에는 이{" "}
+            {order.itemType === "course" ? "클래스는" : "상품은"} 더 이상 이용할 수 없습니다.
           </p>
           <RefundPolicy lines={order.refundQuote.policy} />
           <div className="mt-4 flex flex-col gap-3">

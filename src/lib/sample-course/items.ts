@@ -28,7 +28,7 @@ export type SampleCourse = {
   id: string;
   title: string;
   category: string;
-  teacher: string;
+  teacher?: string;
   level: "beginner" | "intermediate" | "advanced";
   /** 0 이면 무료다. */
   price: number;
@@ -59,56 +59,19 @@ export const categories = [
   { id: "writing", name: "글쓰기" },
 ];
 
-export const teachers = [
-  {
-    id: "cook",
-    name: "문가온",
-    title: "냄비 하나로 차리는 저녁",
-    bio: "퇴근하고 불 앞에 오래 서 있기 싫어서 솥밥을 시작했어요.\n\n재료를 씻고, 썰고, 올리는 순서만 몸에 익으면 레시피를 다시 찾아보지 않아도 돼요. 제 수업에서는 계량보다 소리와 냄새를 먼저 알려드려요.",
-  },
-  {
-    id: "draw",
-    name: "서이안",
-    title: "선 하나부터 그리는 동네 풍경",
-    bio: "잘 그린 그림보다 자주 그린 그림을 좋아해요.\n\n지우개를 쓰지 않는 연습부터 해요. 비뚤어진 선이 모여도 우리 동네처럼 보이는 순간이 꼭 오거든요. 그때까지 같은 속도로 옆에서 그릴게요.",
-  },
-  {
-    id: "photo",
-    name: "임다솔",
-    title: "창가 빛으로 찍는 사진",
-    bio: "조명도 큰 카메라도 없이 창문 하나로 찍어요.\n\n같은 자리에 접시를 놓고 아침, 점심, 저녁에 한 장씩 찍어 보면 빛이 보이기 시작해요. 장비를 사기 전에 창가에 먼저 서 보세요.",
-  },
-  {
-    id: "knit",
-    name: "백수림",
-    title: "처음 잡는 바늘과 실",
-    bio: "뜨개는 틀리면 풀면 돼요. 저도 매일 풀어요.\n\n코를 놓쳤을 때 고치는 법을 먼저 알려드려요. 고칠 줄 알면 겁이 없어지고, 겁이 없어지면 목도리 한 장은 금방이에요.",
-  },
-  {
-    id: "plant",
-    name: "정해봄",
-    title: "작은 창가에서 키우는 초록",
-    bio: "식물을 여러 번 떠나보내고 나서야 물 주는 날을 달력에서 지웠어요.\n\n흙을 손가락으로 만져 보는 것, 잎이 처지는 방향을 보는 것. 날짜 대신 식물이 보내는 신호를 읽는 법을 함께 연습해요.",
-  },
-  {
-    id: "write",
-    name: "한결",
-    title: "하루를 붙잡는 짧은 글",
-    bio: "길게 쓰려다 그만둔 일기장이 서랍에 다섯 권 있었어요.\n\n세 줄로 줄이고 나서는 멈추지 않았어요. 멋진 문장을 고르는 법보다 오늘 본 것 하나를 고르는 법을 먼저 이야기해요.",
-  },
-];
+/** 실제 강사 정보는 관리자에서 등록하고 강의에 연결한다. */
+export const teachers: import("@/lib/course").InstructorView[] = [];
 
 export const courses: SampleCourse[] = [
   {
     id: "pot-rice",
     title: "냄비 하나로 짓는 제철 솥밥",
     category: "cooking",
-    teacher: "cook",
     level: "beginner",
     price: 39000,
     summary: "단호박과 버섯을 올려 짓는 한 그릇 저녁",
     description:
-      "쌀 씻기부터 뜸 들이기까지 한 냄비에서 끝나요. 단호박버섯밥을 먼저 짓고, 같은 방법으로 재료만 바꿔 네 가지를 더 만들어요.",
+      "단호박버섯밥을 지으며 끓는 소리로 불을 조절하는 법을 배워요. 뿌리채소와 콩나물, 톳을 넣을 때는 밥물 양을 달리해요.",
     scenes: [
       ["쌀은 세 번만 씻어요", "물이 맑아질 때까지 씻지 않아도 돼요."],
       ["재료는 한입 크기로", "단호박을 같은 크기로 썰어야 고르게 익어요."],
@@ -152,12 +115,11 @@ export const courses: SampleCourse[] = [
     id: "first-scarf",
     title: "대바늘로 뜨는 첫 목도리",
     category: "knitting",
-    teacher: "knit",
     level: "beginner",
     price: 45000,
     summary: "겉뜨기 하나만 배워서 끝까지 뜨는 목도리",
     description:
-      "겉뜨기만 되풀이하면 도톰한 목도리가 돼요. 코를 놓쳤을 때 고치는 법을 먼저 배우니 중간에 멈추지 않아요.",
+      "코를 잡고 겉뜨기로 목도리를 떠요. 중간에 코를 놓치면 다시 바늘에 거는 법도 배워요.",
     scenes: [
       ["스물네 코를 잡아요", "조금 헐렁하게 잡으면 첫 단이 편해요."],
       ["겉뜨기만 되풀이해요", "열 단쯤 지나면 손이 먼저 움직여요."],
@@ -200,7 +162,6 @@ export const courses: SampleCourse[] = [
     id: "window-herb",
     title: "창가에서 키우는 허브 화분",
     category: "gardening",
-    teacher: "plant",
     level: "beginner",
     price: 32000,
     summary: "바질, 로즈마리, 민트를 오래 두고 따 먹는 법",
@@ -242,7 +203,6 @@ export const courses: SampleCourse[] = [
     id: "town-lines",
     title: "펜 하나로 그리는 우리 동네",
     category: "drawing",
-    teacher: "draw",
     level: "beginner",
     price: 35000,
     summary: "골목과 지붕을 선으로 담는 펜 드로잉",
@@ -289,7 +249,6 @@ export const courses: SampleCourse[] = [
     id: "phone-table",
     title: "휴대폰으로 찍는 식탁 사진",
     category: "photo",
-    teacher: "photo",
     level: "beginner",
     price: 19000,
     summary: "창문 하나로 맛있어 보이게 찍는 법",
@@ -329,7 +288,6 @@ export const courses: SampleCourse[] = [
     id: "moss-jar",
     title: "유리병 속 이끼 정원",
     category: "gardening",
-    teacher: "plant",
     level: "beginner",
     price: 44000,
     summary: "물을 자주 주지 않아도 되는 작은 숲",
@@ -369,12 +327,11 @@ export const courses: SampleCourse[] = [
     id: "flower-coaster",
     title: "코바늘로 뜨는 꽃 티코스터",
     category: "knitting",
-    teacher: "knit",
     level: "beginner",
     price: 27000,
-    summary: "주말 한 번이면 네 장이 생기는 소품",
+    summary: "네 가지 색으로 뜨는 꽃 모양 티코스터",
     description:
-      "손바닥만 한 소품이라 금방 끝나요. 고리 만들기, 꽃잎 뜨기, 색 바꾸기를 차례로 배우고 네 가지 색으로 떠요.",
+      "고리 만들기, 꽃잎 뜨기, 색 바꾸기를 차례로 배우고 네 가지 색으로 떠요.",
     scenes: [
       ["가운데 고리부터", "실 끝을 당기면 구멍이 닫혀요."],
       ["꽃잎을 한 바퀴", "같은 자리에 세 번씩 떠요."],
@@ -408,7 +365,6 @@ export const courses: SampleCourse[] = [
     id: "fruit-watercolor",
     title: "수채화로 그리는 과일 엽서",
     category: "drawing",
-    teacher: "draw",
     level: "beginner",
     price: 42000,
     summary: "번지는 색으로 완성하는 엽서 네 장",
@@ -449,7 +405,6 @@ export const courses: SampleCourse[] = [
     id: "three-lines",
     title: "하루 세 줄 일기",
     category: "writing",
-    teacher: "write",
     level: "beginner",
     price: 0,
     summary: "하루 7분, 오늘을 남기는 습관",
@@ -489,12 +444,11 @@ export const courses: SampleCourse[] = [
     id: "pickle-jar",
     title: "병에 담는 피클 세 가지",
     category: "cooking",
-    teacher: "cook",
     level: "beginner",
     price: 24000,
     summary: "오이, 래디시, 적양배추로 만드는 냉장고 반찬",
     description:
-      "절임물 하나로 세 병을 채워요. 썰고, 담고, 붓는 데 한 병에 10분이면 돼요.",
+      "채소마다 두께를 달리해 썰고 같은 절임물로 피클 세 병을 만들어요.",
     scenes: [
       ["같은 두께로 썰어요", "두께가 같아야 맛이 고르게 들어요."],
       ["색이 겹치지 않게 담아요", "레몬 한 장을 사이에 넣어요."],
@@ -530,7 +484,6 @@ export const courses: SampleCourse[] = [
     id: "window-light",
     title: "창가 빛으로 찍는 사람과 물건",
     category: "photo",
-    teacher: "photo",
     level: "intermediate",
     price: 48000,
     summary: "커튼 한 장으로 빛을 다루는 카메라 수업",
@@ -578,7 +531,6 @@ export const courses: SampleCourse[] = [
     id: "trip-essay",
     title: "다녀온 곳을 글 한 편으로",
     category: "writing",
-    teacher: "write",
     level: "intermediate",
     price: 36000,
     summary: "사진 세 장에서 시작하는 여행 글쓰기",
@@ -704,19 +656,19 @@ export const notices = [
     title: "클래스는 이렇게 들어요",
     pinned: true,
     content:
-      "신청한 클래스는 **내 클래스**에 모여요. 보던 차시부터 바로 이어지고, 차시를 끝낸 날마다 하루 도장이 찍혀요.\n\n차시를 모두 끝내면 수료증이 나와요.",
+      "**내 클래스**에서 듣던 차시를 이어 볼 수 있어요. 한 차시라도 마친 날에는 하루 도장을 찍어요.\n\n모든 차시를 마치면 수료증을 발급합니다.",
   },
   {
     title: "준비물은 직접 챙겨 주세요",
     pinned: false,
     content:
-      "클래스 값에는 준비물이 들어 있지 않아요. 상세페이지의 준비물 사진과 목록을 보고, 집에 있는 것으로 바꿔도 되는지 먼저 확인해 보세요.",
+      "수강료에 준비물 비용은 포함하지 않습니다. 클래스 상세에서 준비물 사진과 목록을 확인할 수 있습니다.",
   },
   {
     title: "질문은 차시 아래에 남겨요",
     pinned: false,
     content:
-      "보고 있는 차시의 질문 칸에 적으면 어느 장면인지 바로 알 수 있어요. 답이 달리면 같은 자리에서 볼 수 있어요.",
+      "각 차시의 **질문** 탭에서 질문과 답변을 함께 볼 수 있어요.",
   },
   {
     title: "환불은 들은 차시만큼만 빼요",
@@ -725,6 +677,6 @@ export const notices = [
       .map((line) => `- ${line}`)
       .join(
         "\n",
-      )}\n\n신청은 **신청 내역**에서 주문을 열어 하면 돼요. 돌려받을 금액을 먼저 보고 신청할 수 있어요.`,
+      )}\n\n**신청 내역**에서 주문을 열면 예상 환불 금액을 확인하고 환불을 신청할 수 있습니다.`,
   },
 ];

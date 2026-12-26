@@ -9,7 +9,6 @@ import {
   type CategoryView,
   type CourseSummary,
   type CourseView,
-  type InstructorView,
   type LessonView,
   type NoticeView,
   type ProductView,
@@ -24,7 +23,7 @@ import {
   courses as items,
   notices as noticeItems,
   pictureSize,
-  teachers,
+  teachers as instructors,
 } from "./items";
 
 function picture(name: string): ImageAsset {
@@ -71,12 +70,6 @@ const categories: CategoryView[] = groups.map(({ id, name }) => ({
   name,
   image: picture(`cat-${id}`),
 }));
-const instructors: InstructorView[] = teachers.map((teacher) => ({
-  ...teacher,
-  image: picture(`${teacher.id}-portrait`),
-  workImage: picture(`${teacher.id}-studio`),
-}));
-
 const total = (lessons: SampleLesson[]) =>
   lessons.reduce((sum, lesson) => sum + lesson.minutes * 60, 0);
 function presentVideo(url: string | undefined): LessonView["video"] {
@@ -131,7 +124,7 @@ const courses: CourseView[] = items.map((item) => {
     thumbnail: photo("cover"),
     categoryId: item.category,
     categoryName: categories.find((c) => c.id === item.category)?.name ?? null,
-    instructorId: item.teacher,
+    instructorId: instructor?.id ?? null,
     instructorName: instructor?.name ?? null,
     instructorImage: instructor?.image ?? null,
     work: photo("work-1"),

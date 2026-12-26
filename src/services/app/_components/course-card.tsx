@@ -23,14 +23,14 @@ export function CourseCard({ course }: { course: CourseSummary }) {
           {course.title}
         </Link>
       </h3>
-      <p className="mt-1.5 flex items-center gap-1.5 text-body-sm text-soft-foreground">
+      <p className="mt-1.5 flex items-center gap-1 text-body-sm break-keep text-soft-foreground">
         {course.lessonMinutes ? (
           <>
             <MinutePie minutes={course.lessonMinutes} />
-            {course.lessonMinutes}분씩 {course.lessonCount}번
+            평균 {course.lessonMinutes}분 · 총 {course.lessonCount}차시
           </>
         ) : (
-          `${course.lessonCount}번`
+          `총 ${course.lessonCount}차시`
         )}
       </p>
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-body font-semibold">

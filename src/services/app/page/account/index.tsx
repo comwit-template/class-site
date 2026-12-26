@@ -43,8 +43,7 @@ export default function Account() {
           </ul>
           {sampleCourse ? (
             <p className="mt-6 text-body-sm break-keep text-soft-foreground">
-              견본이라 로그인 없이 볼 수 있어요. 신청과 진도는 이 브라우저에만
-              남아요.
+              로그인 없이 체험할 수 있습니다. 신청 내역과 진도는 이 브라우저에만 저장합니다.
             </p>
           ) : (
             <Button

@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleCourse } from "@/lib/course-mode";
 import { useState } from "react";
 import { useCommunity } from "@/services/app/state/community";
 import { Button } from "@/lib/components/ui/button";
@@ -30,6 +31,9 @@ export function ReviewForm({
   return (
     <section className="mt-12 flex max-w-2xl flex-col gap-3">
       <h2 className="text-title-lg">수강평 남기기</h2>
+      {sampleCourse ? (
+        <p className="text-body-sm text-soft-foreground">수강평은 공개하지 않고 이 브라우저에만 저장합니다.</p>
+      ) : null}
       <Select value={rating} onValueChange={setRating}>
         <SelectTrigger aria-label="별점" className="w-fit">
           <SelectValue />
@@ -66,7 +70,7 @@ export function ReviewForm({
           onWritten?.();
         }}
       >
-        남기기
+        {sampleCourse ? "수강평 저장" : "남기기"}
       </Button>
     </section>
   );

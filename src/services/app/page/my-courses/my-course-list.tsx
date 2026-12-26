@@ -146,8 +146,8 @@ function Row({ enrollment }: { enrollment: EnrollmentView }) {
         </span>
         <p className="mt-2 flex flex-wrap items-center gap-x-3 text-body-sm text-soft-foreground">
           {finished
-            ? "모두 끝냈어요"
-            : `${enrollment.lessonCount}번 가운데 ${enrollment.completedLessons}번`}
+            ? "수강 완료"
+            : `총 ${enrollment.lessonCount}차시 중 ${enrollment.completedLessons}차시 완료`}
           {enrollment.expiresLabel ? <span>{enrollment.expiresLabel}까지</span> : null}
           {enrollment.certificateId ? (
             <Link

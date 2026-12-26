@@ -45,7 +45,7 @@ const everything = anyCourse;
 it("links every course, bundle and banner to something that exists", () => {
   for (const course of courses) {
     expect(categories.map((c) => c.id)).toContain(course.categoryId);
-    expect(instructors.map((i) => i.id)).toContain(course.instructorId);
+    if (course.instructorId) expect(instructors.map((i) => i.id)).toContain(course.instructorId);
     expect(course.lessonCount).toBeGreaterThan(0);
   }
   for (const product of products)
@@ -127,12 +127,11 @@ it("narrows by lesson time, teacher and saved ids the way the live query does", 
         .filter((course) => course.lessonMinutes <= minutes)
         .map((course) => course.id),
     );
-  const [teacher] = instructors;
-  expect(await ids({ instructor: teacher.id })).toEqual(
-    courses
-      .filter((course) => course.instructorId === teacher.id)
-      .map((course) => course.id),
-  );
+  expect(await ids({ instructor: "unassigned" })).toEqual([]);
+  for (const teacher of instructors)
+    expect(await ids({ instructor: teacher.id })).toEqual(
+      courses.filter((course) => course.instructorId === teacher.id).map((course) => course.id),
+    );
   const last = courses.at(-1)!;
   expect(await ids({ ids: [last.id] })).toEqual([last.id]);
 });

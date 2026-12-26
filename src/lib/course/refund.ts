@@ -190,41 +190,41 @@ export function refundSummary(quote: RefundQuote): string {
     quote.lines.length > 0 && quote.lines.every((line) => line.unit === "파일");
   switch (quote.reason) {
     case "unused":
-      return `${files ? "내려받은 파일이" : "들은 차시가"} 없어 ${quote.refunded ? "남은" : "낸"} 금액을 모두 돌려드려요.`;
+      return `${files ? "내려받은 파일이" : "들은 차시가"} 없어 ${quote.refunded ? "남은" : "낸"} 금액을 모두 환불합니다.`;
     case "full":
-      return `결제하고 ${quote.policy.windowDays}일 안이고 들은 비율이 ${quote.policy.fullProgress}%보다 적어 모두 돌려드려요.`;
+      return `결제하고 ${quote.policy.windowDays}일 안이고 들은 비율이 ${quote.policy.fullProgress}%보다 적어 모두 환불합니다.`;
     case "used":
-      return `낸 금액에서 ${files ? "내려받은 파일" : "들은 차시"}만큼만 빼고 돌려드려요.`;
+      return `낸 금액에서 ${files ? "내려받은 파일" : "들은 차시"}만큼만 빼고 환불합니다.`;
     case "none":
       if (quote.lines.some((line) => line.ended))
-        return "볼 수 있는 기간이 끝나 계산한 환불 금액이 없어요.";
-      return `${files ? "파일을 모두 내려받아" : "차시를 모두 들어"} 계산한 환불 금액이 없어요.`;
+        return "이용 기간이 끝나 예상 환불 금액은 0원입니다.";
+      return `${files ? "파일을 모두 내려받아" : "차시를 모두 들어"} 예상 환불 금액은 0원입니다.`;
     case "settled":
-      return "이미 돌려드린 금액을 빼면 남은 환불 금액이 없어요.";
+      return "이미 돌려드린 금액을 빼면 남은 환불 금액은 0원입니다.";
   }
 }
 /** 한 줄 계산식. 예: `48,000원 ÷ 12차시 × 3차시` */
 export const refundFormula = (line: RefundLine) =>
   line.ended
-    ? "볼 수 있는 기간이 끝났어요"
+    ? "이용 기간 종료"
     : line.used
       ? `${formatWon(line.share)} ÷ ${line.total}${line.unit} × ${line.used}${line.unit}`
-      : `아직 ${line.unit === "파일" ? "내려받지" : "듣지"} 않았어요`;
+      : `아직 ${line.unit === "파일" ? "내려받지" : "듣지"} 않았습니다`;
 
 /** 이용 안내와 결제 화면에 보이는 환불 기준. 설정을 바꾸면 글도 따라 바뀐다. */
 export function refundPolicyLines(policy: RefundPolicy): string[] {
   return [
-    "아직 들은 차시가 없으면 낸 금액을 모두 돌려드려요.",
+    "아직 들은 차시가 없으면 결제 금액을 전액 환불합니다.",
     ...(policy.fullProgress
       ? [
-          `결제하고 ${policy.windowDays}일 안에 들은 차시가 ${policy.fullProgress}%보다 적어도 모두 돌려드려요.`,
+          `결제 후 ${policy.windowDays}일 안에 들은 차시가 ${policy.fullProgress}% 미만이면 전액 환불합니다.`,
         ]
       : []),
-    "들은 차시가 있으면 그만큼만 빼고 돌려드려요. 낸 금액 ÷ 전체 차시 × 들은 차시로 셈하고, 조금이라도 재생했거나 끝냈다고 누른 차시를 들은 것으로 봐요.",
-    "묶음은 클래스마다 정가 비율로 나눠서 같은 방법으로 셈해요. 파일 상품은 내려받은 파일만큼 빼요.",
-    "쿠폰을 썼다면 실제로 낸 금액으로 셈해요. 쓴 쿠폰은 다시 생기지 않아요.",
-    "환불이 끝나면 그 클래스와 파일은 더 볼 수 없어요. 이미 받은 수료증은 남아요.",
-    "내용이 안내와 다르거나 영상이 나오지 않았다면 신청할 때 적어 주세요. 확인한 뒤 들은 차시와 관계없이 돌려드려요.",
+    "일부 수강했다면 결제 금액에서 ‘결제 금액 ÷ 전체 차시 수 × 들은 차시 수’를 빼고 환불합니다. 조금이라도 재생하거나 ‘이 차시 끝내기’를 누른 차시는 수강한 것으로 봅니다.",
+    "묶음은 결제 금액을 각 클래스의 정가 비율로 나눈 뒤 같은 방식으로 계산합니다. 파일 상품은 내려받은 파일만큼 차감합니다.",
+    "쿠폰을 사용했다면 실제 결제 금액을 기준으로 계산합니다. 사용한 쿠폰은 돌려드리지 않습니다.",
+    "환불 후에는 해당 클래스와 파일을 이용할 수 없습니다. 이미 받은 수료증은 유지합니다.",
+    "내용이 안내와 다르거나 영상이 나오지 않았다면 환불 사유에 적어 주세요. 확인 후 수강한 차시 수와 관계없이 환불합니다.",
   ];
 }
 

@@ -84,11 +84,13 @@ export function CourseList() {
       <SearchForm defaultValue={filter.search} className="mb-4 lg:hidden" />
       {teacher ? (
         <div className="mb-6 flex items-center gap-4 md:mb-8">
-          <Photo
-            small
-            image={teacher.image}
-            className="size-20 shrink-0 rounded-full object-[50%_0%]"
-          />
+          {teacher.image ? (
+            <Photo
+              small
+              image={teacher.image}
+              className="size-20 shrink-0 rounded-full object-[50%_0%]"
+            />
+          ) : null}
           <div className="min-w-0 flex-1">
             <h1 className="text-[22px] font-bold tracking-tight md:text-[28px]">
               {teacher.name}
@@ -138,6 +140,7 @@ export function CourseList() {
       </nav>
 
       <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-6">
+        <span className="mr-2 text-label font-semibold max-md:w-full">차시당 평균 시간</span>
         <MinutePicker
           value={filter.minutes}
           onChange={(minutes) => change({ minutes: minutes ? String(minutes) : "" })}

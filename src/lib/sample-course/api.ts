@@ -266,7 +266,7 @@ export const sampleCheckout: CheckoutAPI = {
   async quote({ itemType, itemId, couponCode }) {
     return {
       ...quote(itemType, itemId),
-      couponError: couponCode ? "견본에서는 쿠폰을 쓸 수 없어요." : null,
+      couponError: couponCode ? "체험 중에는 쿠폰을 사용할 수 없습니다." : null,
     };
   },
   async prepare({ itemType, itemId }) {
@@ -284,7 +284,7 @@ export const sampleCheckout: CheckoutAPI = {
     const order: OrderView = {
       id,
       number: id,
-      displayNumber: `견본-${String(now).slice(-6)}`,
+      displayNumber: `체험-${String(now).slice(-6)}`,
       customerId: visitor.id,
       customerEmail: visitor.email,
       itemType,
@@ -294,7 +294,7 @@ export const sampleCheckout: CheckoutAPI = {
       courseId: course?.id ?? null,
       productId: product?.id ?? null,
       status: "confirmed",
-      statusLabel: "견본 신청",
+      statusLabel: "체험 신청",
       paymentStatus: "sample",
       paymentLabel: "결제 없음",
       listPrice,
@@ -335,9 +335,9 @@ export const sampleCheckout: CheckoutAPI = {
               userName: visitor.name,
               orderId: id,
               source: "free",
-              sourceLabel: "견본",
+              sourceLabel: "체험",
               status: "active",
-              statusLabel: "구매 완료",
+              statusLabel: "체험 중",
               downloadCount: 0,
               downloadLimit: null,
               downloadsLabel: "0회",
@@ -371,7 +371,7 @@ export const sampleCheckout: CheckoutAPI = {
     };
   },
   confirm: async () => {
-    throw new Error("견본에는 결제가 없어요.");
+    throw new Error("체험 중에는 결제할 수 없습니다.");
   },
 };
 
@@ -379,16 +379,16 @@ export const sampleOrders: OrdersAPI = {
   findAll: async (pageable) => paginate(load().orders, pageable),
   find: async (id) => pick(load().orders, id),
   cancel: async () => {
-    throw new Error("견본 신청은 취소할 것이 없어요.");
+    throw new Error("체험 내역은 취소할 수 없습니다.");
   },
   requestRefund: async () => {
-    throw new Error("견본 신청은 환불할 것이 없어요.");
+    throw new Error("체험 중에는 결제한 금액이 없습니다.");
   },
 };
 export const samplePurchases: PurchasesAPI = {
   findAll: async (pageable) => paginate(load().purchases, pageable),
   downloadLink: async () => {
-    throw new Error("견본에는 내려받을 파일이 없어요.");
+    throw new Error("체험 중에는 내려받을 파일이 없습니다.");
   },
 };
 

@@ -10,22 +10,27 @@ import { sectionBox, sectionTitle } from "./works-section";
 export function TeacherSection({ course }: { course: CourseView }) {
   const teacher = course.instructor;
   if (!teacher) return null;
+  const image = teacher.workImage ?? teacher.image;
   return (
     <section id="teacher" className={sectionBox}>
-      <div className="items-center gap-14 md:wrap md:grid md:grid-cols-[1.4fr_1fr]">
-        <Photo
-          image={teacher.workImage ?? teacher.image}
-          alt={`${teacher.name} 선생님`}
-          className="aspect-[3/2] w-full md:rounded-card"
-        />
+      <div className={image ? "items-center gap-14 md:wrap md:grid md:grid-cols-[1.4fr_1fr]" : "md:wrap"}>
+        {image ? (
+          <Photo
+            image={image}
+            alt={`${teacher.name} 선생님`}
+            className="aspect-[3/2] w-full md:rounded-card"
+          />
+        ) : null}
         <div className="max-md:px-5 max-md:pt-6">
           <h2 className={sectionTitle}>{teacher.name} 선생님</h2>
           {teacher.title ? (
             <p className="mt-1.5 text-[17px] font-medium">{teacher.title}</p>
           ) : null}
-          <p className="mt-4 text-[17px] leading-[1.75] break-keep whitespace-pre-line text-soft-foreground">
-            {teacher.bio}
-          </p>
+          {teacher.bio ? (
+            <p className="mt-4 text-[17px] leading-[1.75] break-keep whitespace-pre-line text-soft-foreground">
+              {teacher.bio}
+            </p>
+          ) : null}
           <Link
             href={`/courses?teacher=${teacher.id}`}
             className="mt-5 inline-flex items-center gap-1.5 py-2 text-body font-semibold underline-offset-4 hover:underline"

@@ -33,8 +33,8 @@ function CourseItem({ itemId, title }: { itemId: string; title: string }) {
       {course?.lessonMinutes ? (
         <p className="mt-1.5 flex items-center gap-1.5 text-body text-soft-foreground">
           <MinutePie minutes={course.lessonMinutes} />
-          {course.lessonMinutes}분씩 {course.lessonCount}번 ·{" "}
-          {course.instructorName}
+          차시당 평균 {course.lessonMinutes}분 · 총 {course.lessonCount}차시
+          {course.instructorName ? ` · ${course.instructorName}` : null}
         </p>
       ) : null}
     </div>
@@ -60,7 +60,7 @@ function BundleItem({ itemId, title }: { itemId: string; title: string }) {
                 {course.title}
               </span>
               <span className="text-body-sm text-soft-foreground">
-                차시 {course.lessonCount}번
+                총 {course.lessonCount}차시
               </span>
             </span>
           </li>

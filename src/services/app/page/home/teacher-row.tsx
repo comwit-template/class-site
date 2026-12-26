@@ -16,12 +16,14 @@ export function TeacherRow() {
         {teachers.map((teacher) => (
           <li key={teacher.id} className="w-[148px] md:w-[calc((min(100vw,1304px)-64px-100px)/6)]">
             <Link href={`/courses?teacher=${teacher.id}`} className="group block">
-              <Photo
-                small
-                image={teacher.image}
-                alt=""
-                className="aspect-[4/5] w-full rounded-card object-[50%_0%] transition-opacity group-hover:opacity-90"
-              />
+              {teacher.image ? (
+                <Photo
+                  small
+                  image={teacher.image}
+                  alt=""
+                  className="aspect-[4/5] w-full rounded-card object-[50%_0%] transition-opacity group-hover:opacity-90"
+                />
+              ) : null}
               <span className="mt-3 block text-title-md underline-offset-4 group-hover:underline">
                 {teacher.name}
               </span>

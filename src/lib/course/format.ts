@@ -23,7 +23,7 @@ export function formatDuration(seconds: number): string {
 export const lessonMinutes = (totalSeconds: number, count: number) =>
   count && totalSeconds ? Math.max(1, Math.round(totalSeconds / count / 60)) : 0;
 export const formatLessonMinutes = (minutes: number) =>
-  minutes ? `한 차시 ${minutes}분` : "";
+  minutes ? `차시당 평균 ${minutes}분` : "";
 
 /** 한국 날짜 `2026-12-24`. 하루 도장의 단위다. */
 export const kstDay = (time: Date | number) =>

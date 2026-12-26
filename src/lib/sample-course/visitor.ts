@@ -11,10 +11,10 @@ import type { User } from "@/services/app/api/user";
 import { read, write } from "./browser";
 import { courseSummary, sampleData } from "./catalog";
 
-/** 로그인 없이 쓰는 견본 수강생. 강의실과 신청 화면이 로그인한 수강생과 같은 길로 열린다. */
+/** 로그인 없이 쓰는 체험 수강생. 강의실과 신청 화면이 로그인한 수강생과 같은 길로 열린다. */
 export const visitor: User = {
   id: "sample-student",
-  name: "견본 수강생",
+  name: "체험 수강생",
   email: "sample@example.com",
   emailVerified: true,
   createdAt: new Date(0),
@@ -104,7 +104,7 @@ export function presentEnrollment(courseId: string): EnrollmentView | null {
     userName: visitor.name,
     orderId: null,
     source: "free",
-    sourceLabel: "견본",
+    sourceLabel: "체험",
     status: "active",
     statusLabel: "수강 중",
     progressPercent: Math.round((completed / course.lessonCount) * 100),
@@ -124,7 +124,7 @@ export function presentCertificates(): CertificateView[] {
     const course = findCourse(courseId);
     return {
       id: certificateId(courseId),
-      number: `견본-${String(entry.completedAt).slice(-6)}`,
+      number: `체험-${String(entry.completedAt).slice(-6)}`,
       enrollmentId: `enrollment-${courseId}`,
       courseId,
       courseTitle: course.title,

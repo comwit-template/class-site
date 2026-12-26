@@ -39,11 +39,11 @@ export const Sample: Story = {
     await expect(
       canvas.getByRole("link", { name: new RegExp(second.headline) }),
     ).toHaveAttribute("href", second.linkUrl);
-    // 15분을 고른 상태라 한 차시가 더 긴 목도리는 없고, 넉넉해요를 누르면 나온다.
+    // 15분을 고른 상태라 차시당 평균이 더 긴 목도리는 없고, 전체를 누르면 나온다.
     const long = sampleStore.courses.find((course) => course.lessonMinutes > 15)!;
     const card = { name: long.title, level: 3 };
     await expect(canvas.queryByRole("heading", card)).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "넉넉해요" }));
+    await userEvent.click(canvas.getByRole("button", { name: "전체" }));
     await expect(await canvas.findByRole("heading", card)).toBeVisible();
   },
 };

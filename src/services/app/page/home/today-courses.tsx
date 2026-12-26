@@ -10,7 +10,7 @@ import { MinutePicker } from "@/services/app/_components/minute-picker";
 
 const SHOWN = 8;
 
-/** 오늘 낼 수 있는 시간을 고르면 한 차시가 그 안에 끝나는 클래스만 남는다. 거르는 일은 API 가 한다. */
+/** API에서 차시당 평균 시간이 선택한 기준 이하인 클래스를 찾는다. */
 export function TodayCourses() {
   const [minutes, setMinutes] = useState(15);
   const list = useCatalog((state) =>
@@ -20,10 +20,10 @@ export function TodayCourses() {
     }),
   );
   return (
-    <section className="wrap mt-9 md:mt-14">
+    <section className="wrap mt-7 md:mt-10">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h2 className="text-[22px] font-bold tracking-tight md:text-[28px]">
-          오늘 몇 분 있어요?
+          차시당 평균 시간
         </h2>
         <MinutePicker value={minutes} onChange={setMinutes} />
       </div>

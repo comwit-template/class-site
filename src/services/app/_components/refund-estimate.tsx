@@ -8,12 +8,12 @@ import {
   AccordionTrigger,
 } from "@/lib/components/ui/accordion";
 
-/** 돌려받을 금액과 계산한 방법. 관리자가 보는 계산과 같다. 순수 UI. */
+/** 예상 환불 금액과 계산한 방법. 관리자가 보는 계산과 같다. 순수 UI. */
 export function RefundEstimate({ quote }: { quote: RefundQuoteView }) {
   return (
     <div>
       <dl className="grid grid-cols-[1fr_auto] gap-y-2.5 text-body [&_dd]:text-right [&_dd]:tabular-nums">
-        <dt className="text-soft-foreground">낸 금액</dt>
+        <dt className="text-soft-foreground">결제 금액</dt>
         <dd>{quote.paidLabel}</dd>
         {quote.lines.map((line, index) => (
           <div key={index} className="contents">
@@ -21,7 +21,7 @@ export function RefundEstimate({ quote }: { quote: RefundQuoteView }) {
               {quote.lines.length > 1 ? (
                 <span className="block break-keep">{line.title}</span>
               ) : (
-                <span className="block">들은 만큼 빼는 금액</span>
+                <span className="block">차감 금액</span>
               )}
               <span className="block text-body-sm break-keep">
                 {line.formula}
@@ -32,12 +32,12 @@ export function RefundEstimate({ quote }: { quote: RefundQuoteView }) {
         ))}
         {quote.refunded ? (
           <>
-            <dt className="text-soft-foreground">이미 돌려드린 금액</dt>
+            <dt className="text-soft-foreground">기존 환불 금액</dt>
             <dd>−{quote.refundedLabel}</dd>
           </>
         ) : null}
         <dt className="border-t border-border pt-4 text-[17px] font-semibold">
-          돌려받을 금액
+          예상 환불 금액
         </dt>
         <dd className="border-t border-border pt-4 text-[22px] font-bold tracking-tight">
           {quote.amountLabel}

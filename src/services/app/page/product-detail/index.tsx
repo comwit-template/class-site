@@ -108,7 +108,7 @@ export default function ProductDetail({ productId }: { productId: string | undef
                               {course.title}
                             </span>
                             <span className="text-body text-soft-foreground">
-                              차시 {course.lessonCount}번
+                              총 {course.lessonCount}차시
                             </span>
                           </span>
                         </span>

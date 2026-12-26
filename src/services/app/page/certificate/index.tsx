@@ -43,8 +43,9 @@ export default function Certificate({ certificateId }: { certificateId: string }
             수료
           </span>
           <p className="mt-10 text-body-sm text-soft-foreground">
-            {certificate.issuedLabel} · {certificate.instructorName ?? "—"} 선생님 ·{" "}
-            {certificate.totalDurationLabel}
+            {certificate.issuedLabel}
+            {certificate.instructorName ? ` · ${certificate.instructorName} 선생님` : null}
+            {" · "}{certificate.totalDurationLabel}
             <br />
             {certificate.number}
           </p>

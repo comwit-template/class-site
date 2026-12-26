@@ -10,6 +10,14 @@ import { cn } from "@/lib/utils/cn";
 export function SiteFooter() {
   const path = usePathname();
   if (path.startsWith("/learn/")) return null;
+  const company = [
+    siteInfo.company,
+    siteInfo.owner && `대표 ${siteInfo.owner}`,
+    siteInfo.businessNumber && `사업자등록번호 ${siteInfo.businessNumber}`,
+    siteInfo.mailOrderNumber && `통신판매업 ${siteInfo.mailOrderNumber}`,
+  ].filter(Boolean).join(" · ");
+  const contact = [siteInfo.address, siteInfo.hours, siteInfo.phone, siteInfo.email]
+    .filter(Boolean).join(" · ");
   return (
     <footer className="border-t border-border bg-muted">
       <div
@@ -24,19 +32,11 @@ export function SiteFooter() {
           <Link href="/products">{siteText.pages.products}</Link>
           <Link href="/notices">{siteText.pages.notices}</Link>
         </nav>
-        <p>
-          {siteInfo.company} · 대표 {siteInfo.owner} · 사업자등록번호{" "}
-          {siteInfo.businessNumber} · 통신판매업 {siteInfo.mailOrderNumber}
-        </p>
-        <p>
-          {[siteInfo.address, siteInfo.hours, siteInfo.phone, siteInfo.email]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
+        {company && <p>{company}</p>}
+        {contact && <p>{contact}</p>}
         {sampleCourse && (
           <p className="mt-4 text-foreground">
-            지금은 견본이에요. 찜, 신청, 진도는 이 브라우저에만 남고 실제로
-            결제되지 않아요.
+            체험 중에는 결제 없이 이 브라우저에만 찜과 신청 내역, 진도를 저장합니다.
           </p>
         )}
       </div>

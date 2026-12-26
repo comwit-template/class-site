@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleCourse } from "@/lib/course-mode";
 import { useState } from "react";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useCommunity } from "@/services/app/state/community";
@@ -48,6 +49,9 @@ export function QnaPanel({
         이 차시에서 궁금한 것{questions.data.total ? ` ${questions.data.total}` : ""}
       </h2>
 
+      {sampleCourse ? (
+        <p className="text-body-sm text-soft-foreground">질문과 댓글은 강사에게 보내지 않고 이 브라우저에만 저장합니다.</p>
+      ) : null}
       <div className="flex max-w-2xl flex-col gap-2">
         <Input
           placeholder="한 줄로 적어 주세요"
@@ -60,7 +64,7 @@ export function QnaPanel({
           key={askKey}
           toolbar={QNA_TOOLBAR}
           onChange={setContent}
-          placeholder="어느 장면에서 막혔는지 적으면 답하기 쉬워요."
+          placeholder="궁금한 장면이나 내용을 적어 주세요."
           aria-label="질문 내용"
         />
         <Button
@@ -86,7 +90,7 @@ export function QnaPanel({
             await catalog.actions.refreshQuestions();
           }}
         >
-          질문하기
+          {sampleCourse ? "질문 저장" : "질문하기"}
         </Button>
       </div>
 
@@ -169,7 +173,7 @@ export function QnaPanel({
                           ]);
                         }}
                       >
-                        댓글 남기기
+                        {sampleCourse ? "댓글 저장" : "댓글 남기기"}
                       </Button>
                     </>
                   )}

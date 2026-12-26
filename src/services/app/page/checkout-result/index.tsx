@@ -10,9 +10,9 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 // 토스 successUrl/failUrl 핸들러가 `?payment=success|review|failed&order=<id>` 로 보낸다(server/course/handlers.ts).
 // 읽는 상태: useSearchParams(Suspense 필수) + useOrders detail(.load(order)) — order 가 있을 때만.
 const MESSAGES = {
-  success: "결제가 끝났어요. 바로 들을 수 있어요.",
-  review: "결제를 확인하고 있어요. 잠시 뒤 신청 내역에서 확인해 주세요.",
-  failed: "결제가 끝나지 않았어요. 다시 시도해 주세요.",
+  success: "결제를 완료했습니다.",
+  review: "결제 상태를 확인 중입니다. 잠시 뒤 신청 내역에서 확인해 주세요.",
+  failed: "결제를 완료하지 못했습니다. 다시 시도해 주세요.",
 } as const;
 export default function CheckoutResult() {
   return (
@@ -37,7 +37,7 @@ function ResultBody() {
   const message =
     payment && payment in MESSAGES
       ? MESSAGES[payment as keyof typeof MESSAGES]
-      : "결제 결과를 찾지 못했어요.";
+      : "결제 결과를 찾지 못했습니다.";
   const order = orderId ? orders.detail.data : null;
   return (
     <>
