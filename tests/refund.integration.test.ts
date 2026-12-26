@@ -148,6 +148,26 @@ const decide = (
 const view = async (id: string) =>
   presentOrderDetail(await orderRepository.findById(id, customer.id));
 
+it("할인이 없는 주문은 할인을 무료가 아니라 0원으로 보여 준다", async () => {
+  await addCourse("knit", 48_000, 12);
+  expect(await view((await buy("knit")).id)).toMatchObject({
+    discount: 0,
+    discountLabel: "0원",
+    couponDiscountLabel: "0원",
+    totalLabel: "48,000원",
+  });
+  await addCourse("clay", 48_000, 12);
+  await context
+    .db!.update(schema.courses)
+    .set({ discountPrice: 40_000 })
+    .where(eq(schema.courses.id, "clay"));
+  expect(await view((await buy("clay")).id)).toMatchObject({
+    discountLabel: "8,000원",
+    couponDiscountLabel: "0원",
+    totalLabel: "40,000원",
+  });
+});
+
 it("결제 → 일부 수강 → 신청 → 승인까지 들은 만큼만 빼고 부분 환불한다", async () => {
   await addCourse("knit", 48_000, 12);
   const order = await buy("knit");
